@@ -55,6 +55,8 @@ RUN set -eu; \
 # build machine's platform.
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS icons
 
+# The base digest pins Alpine and the packages only render the icons. A pinned
+# apk version would break the build whenever Alpine drops that build.
 # hadolint ignore=DL3018
 RUN apk add --no-cache imagemagick imagemagick-svg
 
