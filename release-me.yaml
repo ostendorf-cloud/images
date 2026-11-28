@@ -1,0 +1,22 @@
+initial-version: 0.1.0
+# Below 1.0.0 a breaking change bumps the minor, so the major stays a deliberate decision.
+bump-minor-pre-major: true
+hidden-types: [chore, docs, ci, style, refactor, test, build]
+# One component per image directory. A component's tag is <name>/v<version>, which
+# .github/workflows/publish.yaml reads to pick the image to build. An image has no version file:
+# the tag and the component's CHANGELOG.md carry the version.
+# The directories arrive with the image pull requests. A component whose directory is missing
+# has no commits, so it releases nothing until its image lands.
+components:
+  ip-ostendorf-cloud:
+    path: images/ip-ostendorf-cloud
+  404-ostendorf-cloud:
+    path: images/404-ostendorf-cloud
+  kubectl:
+    path: images/kubectl
+  open-archiver:
+    path: images/open-archiver
+  remote-ostendorf-cloud:
+    path: images/remote-ostendorf-cloud
+  draw-ostendorf-cloud:
+    path: images/draw-ostendorf-cloud

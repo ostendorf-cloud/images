@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>ostendorf-cloud/workflows#v0"],
+  "customManagers": [
+    {
+      "description": "An image pins the upstream version it builds from in an ARG that Renovate's Dockerfile manager does not read. The ARG sits under a renovate comment naming the datasource and the package, so the version moves in a pull request like any other dependency. The base image itself is read by the Dockerfile manager, and the shared preset pins it by digest.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^images/[^/]+/Dockerfile$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nARG \\S+=(?<currentValue>\\S+)"
+      ]
+    }
+  ]
+}

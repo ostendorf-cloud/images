@@ -42,16 +42,18 @@ The container images of the ostendorf.cloud home cluster, one directory each.
   task --list
   ```
 
-Planned layout:
+Layout:
 
 - `images/<name>/` holds one image: its `Dockerfile`, its sources and its own `README.md`.
 - Nothing is shared between two image directories.
-- Every image is one release-me component, so a change to one image releases only that image.
-- A pull request builds every changed image for both platforms.
+- `scripts/list-images.sh` lists the images from the tree. The workflows build and publish that list.
+- Every image is one component in `release-me.yaml`, so a change to one image releases only that image.
+- A pull request builds every image for both platforms without pushing.
 
 Releases are driven by release-me.
-Merging the release pull request tags the component and pushes its image to ghcr.
-`CHANGELOG.md` is generated and never edited by hand.
+Merging a release pull request tags the component as `<name>/v<version>` and publishes its release.
+The publish workflow then pushes that one image to ghcr as `<version>` and, except for a pre-release, as `latest`.
+`CHANGELOG.md` of each image is generated and never edited by hand.
 
 ## License
 
