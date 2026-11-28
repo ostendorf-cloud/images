@@ -109,9 +109,11 @@ LABEL org.opencontainers.image.source="https://github.com/ostendorf-cloud/images
       org.opencontainers.image.description="Excalidraw ${EXCALIDRAW_VERSION} as draw.ostendorf.cloud" \
       org.opencontainers.image.version="${EXCALIDRAW_VERSION}" \
       org.opencontainers.image.revision="${EXCALIDRAW_COMMIT}" \
-      org.opencontainers.image.licenses="Apache-2.0"
+      org.opencontainers.image.licenses="Apache-2.0 AND MIT"
 
 COPY --from=build /app/excalidraw-app/build /usr/share/nginx/html
+# The build output carries upstream's code, so its MIT notice ships with it.
+COPY --from=source /src/LICENSE /usr/share/licenses/excalidraw/LICENSE
 
 # The base image already runs as nginx (101) and listens on 8080.
 USER 101:101

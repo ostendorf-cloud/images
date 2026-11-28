@@ -79,5 +79,9 @@ Change how the logo is drawn by editing `ExcalidrawLogo.tsx`.
 
 ## License
 
-Apache-2.0, see [LICENSE](../../LICENSE).
-Excalidraw itself is MIT licensed.
+The files in this directory are Apache-2.0, see [LICENSE](../../LICENSE).
+
+The image also contains [Excalidraw](https://github.com/excalidraw/excalidraw), which is MIT licensed.
+Copyright (c) 2020 Excalidraw.
+Its license text is in the image at `/usr/share/licenses/excalidraw/LICENSE`.
+The image label `org.opencontainers.image.licenses` is `Apache-2.0 AND MIT`.
