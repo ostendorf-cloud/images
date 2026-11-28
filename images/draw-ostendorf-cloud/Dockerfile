@@ -88,9 +88,10 @@ COPY --from=icons /icons/ /brand/icons/
 RUN NAME="$NAME" SHORT_NAME="$SHORT_NAME" sh /brand/rebrand.sh patch /app /brand
 
 # The same two steps as upstream's Dockerfile. NODE_ENV=production is set only
-# after the install, so the dev dependencies the build needs are there.
+# after the install, so the dev dependencies the build needs are there. Optional
+# dependencies stay on: rollup and esbuild ship their native binary that way.
 RUN --mount=type=cache,id=draw-yarn,target=/usr/local/share/.cache/yarn,sharing=locked \
-    yarn install --frozen-lockfile --ignore-optional --network-timeout 600000
+    yarn install --frozen-lockfile --network-timeout 600000
 
 RUN NODE_ENV=production yarn build:app:docker \
     && NAME="$NAME" SHORT_NAME="$SHORT_NAME" sh /brand/rebrand.sh verify /app/excalidraw-app/build
