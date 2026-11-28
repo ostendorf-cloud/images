@@ -37,11 +37,15 @@ patch() {
   welcome="$src/packages/excalidraw/components/welcome-screen"
   index="$src/excalidraw-app/index.html"
   config="$src/excalidraw-app/vite.config.mts"
-  public="$src/excalidraw-app/public"
+  # The Vite config sets publicDir to "../public", the repository root's public
+  # directory. The build copies it as is into excalidraw-app/build.
+  public="$src/public"
 
   for file in "$logo" "$index" "$config" "$public/favicon.ico"; do
     [ -f "$file" ] || fail "upstream no longer has $file"
   done
+  grep -Eq 'publicDir: *"\.\./public"' "$config" ||
+    fail "$config no longer takes its public files from ../public"
   grep -Eq 'export (const|function) ExcalidrawLogo' "$logo" ||
     fail "$logo no longer exports ExcalidrawLogo"
   grep -rq 'ExcalidrawLogo' "$welcome" ||
@@ -52,14 +56,23 @@ patch() {
   cp "$brand/icon.svg" "$src/packages/excalidraw/components/draw-logo.svg"
   grep -q "\"$name_pattern\"" "$logo" || fail "the product name did not reach the logo component"
 
-  # Page title and the title meta tags. A tag upstream does not have is skipped.
+  # Page title and the title meta tags. Upstream's formatter puts a long tag on
+  # several lines, so the file is read as one line and an attribute may sit
+  # anywhere in its tag. Every one of the five must exist and carry the name.
+  # Each -e is its own argument, because BSD sed wants a newline after a label.
   edit "$index" \
+    -e ':a' -e 'N' -e '$!ba' \
     -e "s|<title>[^<]*</title>|<title>$NAME</title>|" \
-    -e "s|\(name=\"title\" content=\"\)[^\"]*|\1$NAME|" \
-    -e "s|\(property=\"og:site_name\" content=\"\)[^\"]*|\1$NAME|" \
-    -e "s|\(property=\"og:title\" content=\"\)[^\"]*|\1$NAME|" \
-    -e "s|\(property=\"twitter:title\" content=\"\)[^\"]*|\1$NAME|"
-  grep -q "<title>$name_pattern</title>" "$index" || fail "$index has no title to rename"
+    -e "s|\(name=\"title\"[^>]*content=\"\)[^\"]*|\1$NAME|" \
+    -e "s|\(property=\"og:site_name\"[^>]*content=\"\)[^\"]*|\1$NAME|" \
+    -e "s|\(property=\"og:title\"[^>]*content=\"\)[^\"]*|\1$NAME|" \
+    -e "s|\(property=\"twitter:title\"[^>]*content=\"\)[^\"]*|\1$NAME|"
+  flat="$(tr '\n' ' ' <"$index")"
+  printf '%s' "$flat" | grep -q "<title>$name_pattern</title>" || fail "$index has no title to rename"
+  for tag in 'name="title"' 'property="og:site_name"' 'property="og:title"' 'property="twitter:title"'; do
+    printf '%s' "$flat" | grep -Eq "${tag}[^>]*content=\"$name_pattern\"" ||
+      fail "$index has no $tag tag to rename"
+  done
 
   # The PWA manifest is generated from the Vite config. short_name first, so the
   # second pattern cannot match inside it.
@@ -69,15 +82,29 @@ patch() {
   grep -Eq "short_name: *\"$SHORT_NAME\"" "$config" || fail "$config has no short_name to rename"
   grep -Eq "[^_a-z]name: *\"$name_pattern\"" "$config" || fail "$config has no name to rename"
 
-  # Favicon, touch and manifest icons. Each one replaces a file upstream ships.
-  for icon in "$brand"/icons/*; do
-    cp "$icon" "$public/$(basename "$icon")"
+  # Favicon, touch and manifest icons. Each one replaces a file upstream ships,
+  # and must differ from it.
+  set -- "$brand"/icons/*
+  [ -f "$1" ] || fail "no icons in $brand/icons"
+  for icon in "$@"; do
+    target="$public/$(basename "$icon")"
+    [ -f "$target" ] || fail "upstream no longer has $target"
+    cmp -s "$icon" "$target" && fail "$target is the same as the icon from $brand/icons"
+    cp "$icon" "$target"
+  done
+  # The files the page head and the manifest name must be among them.
+  for name in favicon.ico favicon-16x16.png favicon-32x32.png apple-touch-icon.png android-chrome-192x192.png; do
+    [ -f "$brand/icons/$name" ] || fail "$brand/icons has no $name"
   done
 }
 
 verify() {
   out="$1"
   grep -q "<title>$name_pattern</title>" "$out/index.html" || fail "built index.html has the wrong title"
+  # The public files are copied into the output as they are.
+  for file in favicon.ico favicon-16x16.png favicon-32x32.png apple-touch-icon.png android-chrome-192x192.png; do
+    [ -f "$out/$file" ] || fail "built output has no $file"
+  done
   manifest=""
   for candidate in "$out/manifest.webmanifest" "$out/manifest.json"; do
     [ -f "$candidate" ] && manifest="$candidate"

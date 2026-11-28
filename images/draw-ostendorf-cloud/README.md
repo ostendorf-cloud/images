@@ -44,9 +44,16 @@ What `rebrand.sh` does:
   The build fails when the welcome screen no longer uses it.
 - Sets the title and the `title`, `og:site_name`, `og:title` and `twitter:title` tags in `excalidraw-app/index.html`.
 - Sets `name` and `short_name` of the PWA manifest in `excalidraw-app/vite.config.mts`.
-- Overwrites the favicon, touch and manifest icons in `excalidraw-app/public/` with PNG and ICO files rendered from `icon.svg`.
+- Overwrites the favicon, touch and manifest icons in `public/` with PNG, ICO and SVG files rendered from `icon.svg`.
+  The Vite config serves that directory from the repository root, not from `excalidraw-app/`.
 
-`rebrand.sh verify` checks the built `index.html` and the PWA manifest for the new name after the build.
+Every file and string it changes must exist upstream and must differ afterwards, or the build fails.
+
+`rebrand.sh verify` checks the built output after the build:
+
+- The icon files are in the output.
+- `index.html` carries the new title.
+- The PWA manifest carries the new name and short name.
 
 Left as upstream ships it:
 
