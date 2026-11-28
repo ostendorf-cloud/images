@@ -21,6 +21,19 @@ fail() {
   exit 1
 }
 
+# Both values are written into TypeScript, HTML and sed expressions without
+# escaping, so only letters, digits, dot, space and hyphen are allowed. The C
+# locale keeps the bracket expression to ASCII.
+LC_ALL=C
+export LC_ALL
+check_chars() {
+  case "$2" in
+    *[!A-Za-z0-9.\ -]*) fail "$1 may only contain letters, digits, dot, space and hyphen: '$2'" ;;
+  esac
+}
+check_chars NAME "$NAME"
+check_chars SHORT_NAME "$SHORT_NAME"
+
 # The dot is the only character in NAME that a pattern reads specially.
 name_pattern="$(printf '%s' "$NAME" | sed 's/\./\\./g')"
 

@@ -39,6 +39,9 @@ It does not patch the built bundle.
 
 What `rebrand.sh` does:
 
+- Reads the product name from `NAME` and the installed app's name from `SHORT_NAME`, both build arguments of the Dockerfile.
+  They may contain only letters, digits, dot, space and hyphen.
+  The script rejects anything else before it changes a file, because the values are written into source code unescaped.
 - Replaces `packages/excalidraw/components/ExcalidrawLogo.tsx` with `ExcalidrawLogo.tsx` from this directory.
   The welcome screen renders that component, so the own icon and name appear there.
   The build fails when the welcome screen no longer uses it.
