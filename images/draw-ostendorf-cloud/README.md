@@ -54,7 +54,8 @@ Every file and string it changes must exist upstream and must differ afterwards,
 
 `rebrand.sh verify` checks the built output after the build:
 
-- The icon files are in the output.
+- Every icon in the output is byte for byte the branded icon, so upstream's icons fail the build.
+- A JavaScript bundle in `assets/` contains the new name, so the logo component made it into the build.
 - `index.html` carries the new title.
 - The PWA manifest carries the new name and short name.
 

@@ -8,7 +8,7 @@
 # name in the image.
 #
 #   rebrand.sh patch <source root> <brand dir>
-#   rebrand.sh verify <build output dir>
+#   rebrand.sh verify <build output dir> <brand dir>
 #
 # NAME is the product name, SHORT_NAME the installed app's name.
 set -eu
@@ -116,11 +116,27 @@ patch() {
 
 verify() {
   out="$1"
+  brand="$2"
   grep -q "<title>$name_pattern</title>" "$out/index.html" || fail "built index.html has the wrong title"
-  # The public files are copied into the output as they are.
-  for file in favicon.ico favicon-16x16.png favicon-32x32.png apple-touch-icon.png android-chrome-192x192.png; do
-    [ -f "$out/$file" ] || fail "built output has no $file"
+  # The public files are copied into the output as they are, so every built icon
+  # must equal the branded one. Upstream's icons would fail here.
+  set -- "$brand"/icons/*
+  [ -f "$1" ] || fail "no icons in $brand/icons"
+  for icon in "$@"; do
+    built="$out/$(basename "$icon")"
+    [ -f "$built" ] || fail "built output has no $(basename "$icon")"
+    cmp -s "$icon" "$built" || fail "$built is not the icon from $brand/icons"
   done
+  # The logo component is part of the minified bundle. A match in a source map
+  # would not prove that, so only the .js files count.
+  found=0
+  for js in "$out"/assets/*.js; do
+    if [ -f "$js" ] && grep -qF -- "$NAME" "$js"; then
+      found=1
+      break
+    fi
+  done
+  [ "$found" -eq 1 ] || fail "no bundle in $out/assets carries the name $NAME"
   manifest=""
   for candidate in "$out/manifest.webmanifest" "$out/manifest.json"; do
     [ -f "$candidate" ] && manifest="$candidate"
@@ -136,8 +152,8 @@ case "${1:-}" in
     patch "$2" "$3"
     ;;
   verify)
-    [ "$#" -eq 2 ] || fail "usage: rebrand.sh verify <build output dir>"
-    verify "$2"
+    [ "$#" -eq 3 ] || fail "usage: rebrand.sh verify <build output dir> <brand dir>"
+    verify "$2" "$3"
     ;;
   *) fail "usage: rebrand.sh patch|verify ..." ;;
 esac

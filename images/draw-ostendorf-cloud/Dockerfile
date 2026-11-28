@@ -94,7 +94,7 @@ RUN --mount=type=cache,id=draw-yarn,target=/usr/local/share/.cache/yarn,sharing=
     yarn install --frozen-lockfile --network-timeout 600000
 
 RUN NODE_ENV=production yarn build:app:docker \
-    && NAME="$NAME" SHORT_NAME="$SHORT_NAME" sh /brand/rebrand.sh verify /app/excalidraw-app/build
+    && NAME="$NAME" SHORT_NAME="$SHORT_NAME" sh /brand/rebrand.sh verify /app/excalidraw-app/build /brand
 
 # --- runtime -------------------------------------------------------------------
 FROM ${NGINX_IMAGE}
