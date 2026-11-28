@@ -1,3 +1,6 @@
+// Copyright 2026 Simon Ostendorf
+// SPDX-License-Identifier: Apache-2.0
+
 // Replaces packages/excalidraw/components/ExcalidrawLogo.tsx of the upstream
 // source. The welcome screen and every other place that shows the logo render
 // this component, so the own icon and name reach all of them. rebrand.sh
