@@ -22,7 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          ref: ${{ github.event.release.tag_name }}
+          # The commit the ancestor check below tests, so a tag moved later cannot change what is built.
+          ref: ${{ github.sha }}
           # Full history, so origin/main exists and the ancestor check below can walk to it.
           fetch-depth: 0
 
@@ -34,7 +35,9 @@ jobs:
       - id: list
         env:
           TAG_NAME: ${{ github.event.release.tag_name }}
-        run: echo "images=$(scripts/list-images.sh "${TAG_NAME}")" >> "${GITHUB_OUTPUT}"
+        run: |
+          images="$(scripts/list-images.sh "${TAG_NAME}")"
+          echo "images=${images}" >> "${GITHUB_OUTPUT}"
 
       # The script matches the whole tag once, so the version is never cut out of a loose tag.
       # A pre-release gets its version tag only, never latest.
@@ -43,8 +46,9 @@ jobs:
           TAG_NAME: ${{ github.event.release.tag_name }}
           PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
+          version="$(scripts/list-images.sh --version "${TAG_NAME}")"
           {
-            echo "version=$(scripts/list-images.sh --version "${TAG_NAME}")"
+            echo "version=${version}"
             if [ "${PRERELEASE}" = "true" ]; then
               echo "latest=false"
             else
@@ -77,7 +81,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.sha }}
 
       - name: Turn the platform into a name an artifact can carry
         id: platform
