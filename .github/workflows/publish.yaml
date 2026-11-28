@@ -1,0 +1,176 @@
+name: publish
+
+# Runs only for a published release. release-me tags a component as <image>/v<version>, so the tag
+# names the one image to build. Nothing is pushed from a branch or a pull request.
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  # Resolves the tag to an image directory in the tree and fails when it names none.
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      images: ${{ steps.list.outputs.images }}
+      version: ${{ steps.version.outputs.version }}
+      latest: ${{ steps.version.outputs.latest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - id: list
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: echo "images=$(scripts/list-images.sh "${TAG_NAME}")" >> "${GITHUB_OUTPUT}"
+
+      # A pre-release gets its version tag only, never latest.
+      - id: version
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          {
+            echo "version=${TAG_NAME##*/v}"
+            if [ "${PRERELEASE}" = "true" ]; then
+              echo "latest=false"
+            else
+              echo "latest=true"
+            fi
+          } >> "${GITHUB_OUTPUT}"
+
+  # The image is built once per platform, each on that platform's own native GitHub-hosted
+  # runner, rather than cross-compiled through QEMU. Each leg pushes its own image by digest
+  # only, with no tag attached, so the two legs never race to overwrite a tag. image-merge
+  # below is the one place a tag is written, assembling both digests into one manifest list.
+  image-build:
+    needs: detect
+    strategy:
+      matrix:
+        image: ${{ fromJSON(needs.detect.outputs.images) }}
+        platform: [linux/amd64, linux/arm64]
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/ostendorf-cloud/images/${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Turn the platform into a name an artifact can carry
+        id: platform
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: echo "pair=${PLATFORM//\//-}" >> "${GITHUB_OUTPUT}"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: images/${{ matrix.image }}
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true,oci-mediatypes=true
+
+      - name: Export the digest for image-merge to pick up
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/digests"
+          touch "${RUNNER_TEMP}/digests/${DIGEST#sha256:}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: image-digests-${{ matrix.image }}-${{ steps.platform.outputs.pair }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  image-merge:
+    needs: [detect, image-build]
+    strategy:
+      matrix:
+        image: ${{ fromJSON(needs.detect.outputs.images) }}
+    runs-on: ubuntu-latest
+    # Metadata only: download the digests, assemble and push one manifest list, inspect it back.
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    env:
+      IMAGE: ghcr.io/ostendorf-cloud/images/${{ matrix.image }}
+    steps:
+      # The artifact pattern ends in the platform prefix, so another image whose name starts
+      # with this one's name plus a dash cannot leak in without the digest count below failing.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: image-digests-${{ matrix.image }}-linux-*
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create and push the multi-platform manifest list
+        env:
+          VERSION: ${{ needs.detect.outputs.version }}
+          TAG_LATEST: ${{ needs.detect.outputs.latest }}
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          shopt -s nullglob
+          digests=(*)
+          if [ "${#digests[@]}" -ne 2 ]; then
+            echo "expected 2 digests, found ${#digests[@]}: ${digests[*]}" >&2
+            exit 1
+          fi
+          tag_args=(-t "${IMAGE}:${VERSION}")
+          if [ "${TAG_LATEST}" = "true" ]; then
+            tag_args+=(-t "${IMAGE}:latest")
+          fi
+          digest_args=()
+          for digest in "${digests[@]}"; do
+            digest_args+=("${IMAGE}@sha256:${digest}")
+          done
+          docker buildx imagetools create "${tag_args[@]}" "${digest_args[@]}"
+
+      - name: Verify the manifest list covers both platforms
+        env:
+          VERSION: ${{ needs.detect.outputs.version }}
+        run: |
+          platforms="$(docker buildx imagetools inspect "${IMAGE}:${VERSION}" \
+            --format '{{range .Manifest.Manifests}}{{.Platform.OS}}/{{.Platform.Architecture}}{{println}}{{end}}')"
+          missing=()
+          for want in linux/amd64 linux/arm64; do
+            grep -qx "${want}" <<< "${platforms}" || missing+=("${want}")
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf '%s:%s is missing %s; it carries:\n%s\n' \
+              "${IMAGE}" "${VERSION}" "${missing[*]}" "${platforms}" >&2
+            exit 1
+          fi
