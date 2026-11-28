@@ -15,7 +15,7 @@ ARG NGINX_IMAGE=docker.io/nginxinc/nginx-unprivileged:1.30.5-alpine3.24@sha256:e
 # For an annotated tag, the commit is the line ending in `^{}`.
 # The build fails when they disagree or the commit is empty.
 ARG EXCALIDRAW_VERSION=v0.18.0
-ARG EXCALIDRAW_COMMIT=
+ARG EXCALIDRAW_COMMIT=817d8c553c3389650f8b4503984a6d4a5d2f0c11
 
 # The product name and the name of the installed app.
 ARG NAME="draw.ostendorf.cloud"
