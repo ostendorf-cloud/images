@@ -17,6 +17,7 @@ docker run --rm ghcr.io/ostendorf-cloud/images/kubectl:<version> version --clien
 
 - Runs as `65534:65534`.
 - The entrypoint is `kubectl`. Pass the arguments after the image name.
+- To reach the shell, override the entrypoint: `--entrypoint sh` in Docker, `command: ["/bin/sh", "-c"]` in a Job.
 - Built for `linux/amd64` and `linux/arm64`.
 
 ## Version
