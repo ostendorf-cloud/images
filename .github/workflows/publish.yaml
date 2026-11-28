@@ -29,6 +29,7 @@ jobs:
           TAG_NAME: ${{ github.event.release.tag_name }}
         run: echo "images=$(scripts/list-images.sh "${TAG_NAME}")" >> "${GITHUB_OUTPUT}"
 
+      # The script matches the whole tag once, so the version is never cut out of a loose tag.
       # A pre-release gets its version tag only, never latest.
       - id: version
         env:
@@ -36,7 +37,7 @@ jobs:
           PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
           {
-            echo "version=${TAG_NAME##*/v}"
+            echo "version=$(scripts/list-images.sh --version "${TAG_NAME}")"
             if [ "${PRERELEASE}" = "true" ]; then
               echo "latest=false"
             else

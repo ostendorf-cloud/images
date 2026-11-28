@@ -67,6 +67,20 @@ expect_failure "rejects a tag naming a directory without a Dockerfile" "names no
 expect_failure "rejects a plain version tag" "does not look like" "${some}" v1.0.0
 expect_failure "rejects a tag selecting from an empty tree" "names no image" "${empty}" kubectl/v1.0.0
 expect_failure "rejects two arguments" "usage" "${some}" kubectl/v1.0.0 extra
+expect_failure "rejects a tag with a second version segment" "does not look like" "${some}" kubectl/v1/vlatest
+expect_failure "rejects a tag with build metadata" "does not look like" "${some}" kubectl/v1+build
+expect_failure "rejects a tag with build metadata after a full version" "does not look like" "${some}" kubectl/v1.2.3+build
+expect_failure "rejects a tag with only a major version" "does not look like" "${some}" kubectl/v1
+expect_failure "rejects a tag with trailing text" "does not look like" "${some}" kubectl/v1.2.3/extra
+expect_failure "rejects a tag with a leading prefix" "does not look like" "${some}" refs/tags/kubectl/v1.2.3
+
+expect_output "prints the version of a release tag" '1.2.3' "${some}" --version kubectl/v1.2.3
+expect_output "prints the version with its pre-release suffix" '0.1.0-rc.1' "${some}" \
+  --version 404-ostendorf-cloud/v0.1.0-rc.1
+expect_failure "rejects a version request for a malformed tag" "does not look like" "${some}" --version kubectl/v1+build
+expect_failure "rejects a version request for a missing image" "names no image" "${some}" --version draw/v1.0.0
+expect_failure "rejects a version request without a tag" "usage" "${some}" --version
+expect_failure "rejects a version request with two tags" "usage" "${some}" --version kubectl/v1.0.0 extra
 
 bad="${work}/bad"
 make_image "${bad}" Bad_Name
