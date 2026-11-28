@@ -15,7 +15,7 @@
 #
 # The kubectl minor version tracks the cluster's: one minor of skew is
 # supported, more is not.
-FROM registry.k8s.io/kubectl:v1.37.0 AS kubectl
+FROM registry.k8s.io/kubectl:v1.37.0@sha256:5ed410ebac5dc976cc717098994dcdb29bbbd38f6bd65f582311f5be4ba719cf AS kubectl
 
 FROM docker.io/library/alpine:3.24@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
 
