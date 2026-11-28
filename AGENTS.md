@@ -43,7 +43,11 @@ task check
 - A change to an image is a Conventional Commit scoped to that image.
 - `hadolint` must pass on every Dockerfile once the first image lands.
 
-## Not yet in this repository
+## Workflows
 
-- Workflows, `renovate.json` and `release-me.yaml` come in later pull requests.
+- `checks.yaml` runs one job per lint task and builds every image on both platforms without pushing.
+- `publish.yaml` runs on a published release and pushes only the image the tag `<name>/v<version>` names.
+- `scripts/list-images.sh` discovers the images from `images/*/Dockerfile`. No workflow lists an image by hand.
+- `release-me.yaml` lists one component per image directory. A new image adds its component there.
+- Every `task` call in CI passes `--trusted-hosts github.com`, because of the remote include.
 - No `docs/adr` or `docs/concepts` exists until a record needs one.
