@@ -19,6 +19,11 @@ tasks:
       - mise trust
       - mise install
 
+  lint:actions:
+    desc: GitHub Actions workflow lint
+    cmds:
+      - actionlint
+
   lint:yaml:
     desc: YAML lint
     cmds:
@@ -34,10 +39,42 @@ tasks:
     cmds:
       - gitleaks git --no-banner --redact
 
+  # Without a Dockerfile, hadolint would read stdin and wait. The check passes until the first
+  # image lands.
+  lint:docker:
+    desc: Dockerfile lint over every image
+    cmds:
+      - |
+        files="$(git ls-files 'images/*/Dockerfile')"
+        if [ -n "${files}" ]; then
+          hadolint ${files}
+        fi
+
+  lint:shell:
+    desc: Shell lint and format check over scripts/
+    cmds:
+      - shellcheck scripts/*.sh
+      - shfmt --diff --indent 2 --case-indent scripts/*.sh
+
+  lint:license:
+    desc: License header check for every shell script
+    cmds:
+      - addlicense -check -c "Simon Ostendorf" -y 2026 -l apache -s=only scripts/*.sh
+
+  test:shell:
+    desc: Shell script tests
+    cmds:
+      - scripts/list-images_test.sh
+
   check:
     desc: Every check, one after another
     cmds:
+      - task: lint:actions
       - task: lint:yaml
       - task: lint:markdown
       - task: lint:agents-md
+      - task: lint:docker
+      - task: lint:shell
+      - task: lint:license
       - task: lint:secrets
+      - task: test:shell
