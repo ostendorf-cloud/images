@@ -1,0 +1,9 @@
+# Every tool this repository needs, pinned. CI installs from this same file through
+# mise-action, so local and CI run identical versions. Nothing is installed any other way.
+# Pins are copied from ostendorf-cloud/ostendorf.dev. The workflow, Dockerfile and shell
+# linters arrive with the first workflow and the first image.
+[tools]
+task = "3"
+yamllint = "1"
+markdownlint-cli2 = "0.24.2"
+gitleaks = "8"

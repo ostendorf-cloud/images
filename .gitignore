@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Agents
+.claude/settings.local.json
+.claude/.cc-writes/
+.claude/worktrees/
+
+# Task's scratch directory
+.task/
