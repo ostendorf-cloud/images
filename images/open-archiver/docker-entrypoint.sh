@@ -1,4 +1,7 @@
 #!/bin/sh
+# Copyright 2026 Simon Ostendorf
+# SPDX-License-Identifier: Apache-2.0
+#
 # Open Archiver: the database migration, then the five processes of upstream's
 # `pnpm docker-start:oss`, started directly with node, without pnpm,
 # dotenv-cli or concurrently.

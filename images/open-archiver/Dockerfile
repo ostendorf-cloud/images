@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1
 
+# Copyright 2026 Simon Ostendorf
+# SPDX-License-Identifier: Apache-2.0
+
 # Open Archiver, built from source (github.com/LogicLabs-OU/OpenArchiver).
 #
 # Upstream's image runs as root and runs `pnpm install --prod` against npm on
@@ -126,7 +129,8 @@ LABEL org.opencontainers.image.source="https://github.com/ostendorf-cloud/images
       org.opencontainers.image.title="open-archiver" \
       org.opencontainers.image.description="Open Archiver ${OPEN_ARCHIVER_VERSION} built from source, non root, no npm at runtime" \
       org.opencontainers.image.version="${OPEN_ARCHIVER_VERSION}" \
-      org.opencontainers.image.revision="${OPEN_ARCHIVER_COMMIT}"
+      org.opencontainers.image.revision="${OPEN_ARCHIVER_COMMIT}" \
+      org.opencontainers.image.licenses="Apache-2.0"
 
 # No package manager at runtime. STORAGE_LOCAL_ROOT_PATH is normally an
 # emptyDir; the directory keeps the image usable without one.
