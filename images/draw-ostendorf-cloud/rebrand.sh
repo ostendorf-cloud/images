@@ -118,7 +118,13 @@ verify() {
 }
 
 case "${1:-}" in
-  patch) [ "$#" -eq 3 ] || fail "usage: rebrand.sh patch <source root> <brand dir>"; patch "$2" "$3" ;;
-  verify) [ "$#" -eq 2 ] || fail "usage: rebrand.sh verify <build output dir>"; verify "$2" ;;
+  patch)
+    [ "$#" -eq 3 ] || fail "usage: rebrand.sh patch <source root> <brand dir>"
+    patch "$2" "$3"
+    ;;
+  verify)
+    [ "$#" -eq 2 ] || fail "usage: rebrand.sh verify <build output dir>"
+    verify "$2"
+    ;;
   *) fail "usage: rebrand.sh patch|verify ..." ;;
 esac
