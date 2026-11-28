@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 Simon Ostendorf. SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Download RustDesk and connect it to the self hosted server for remote support.">
+  <meta name="color-scheme" content="dark">
+  <title>remote.ostendorf.cloud</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="stylesheet.css">
+</head>
+
+<body>
+
+  <div class="container">
+
+    <header>
+      <div class="logo-row">
+        <div class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <path d="M8 21h8M12 17v4" />
+            <path d="M9 9l2 2 4-4" />
+          </svg>
+        </div>
+        <span class="logo-text">Remote Support</span>
+      </div>
+      <h1><span>remote</span>.ostendorf.cloud</h1>
+      <p class="subtitle">Download the client and connect to our self-hosted server in minutes. Follow the steps below
+        to get started.</p>
+    </header>
+
+    <main>
+
+      <section aria-labelledby="download-heading">
+        <div class="section-label">
+          <span class="num" aria-hidden="true">01</span>
+          <h2 id="download-heading">Download RustDesk Client</h2>
+        </div>
+
+        <div class="download-grid">
+          <a class="dl-card win" href="https://github.com/rustdesk/rustdesk/releases/latest" target="_blank"
+            rel="noopener noreferrer">
+            <span class="dl-os-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
+              </svg>
+            </span>
+            <span>
+              <span class="dl-card-title">Windows</span>
+              <span class="dl-card-sub">.exe installer</span>
+            </span>
+            <span class="dl-arrow">Download →</span>
+          </a>
+
+          <a class="dl-card mac" href="https://github.com/rustdesk/rustdesk/releases/latest" target="_blank"
+            rel="noopener noreferrer">
+            <span class="dl-os-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+              </svg>
+            </span>
+            <span>
+              <span class="dl-card-title">macOS</span>
+              <span class="dl-card-sub">.dmg package</span>
+            </span>
+            <span class="dl-arrow">Download →</span>
+          </a>
+
+          <a class="dl-card linux" href="https://github.com/rustdesk/rustdesk/releases/latest" target="_blank"
+            rel="noopener noreferrer">
+            <span class="dl-os-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M6 9l3 3-3 3M12 15h5" />
+              </svg>
+            </span>
+            <span>
+              <span class="dl-card-title">Linux</span>
+              <span class="dl-card-sub">.deb / .AppImage</span>
+            </span>
+            <span class="dl-arrow">Download →</span>
+          </a>
+        </div>
+
+        <a class="dl-all" href="https://rustdesk.com/download" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v8M8 12l4 4 4-4" />
+          </svg>
+          All platforms &amp; versions → rustdesk.com/download
+        </a>
+      </section>
+
+      <section aria-labelledby="setup-heading">
+        <div class="section-label">
+          <span class="num" aria-hidden="true">02</span>
+          <h2 id="setup-heading">Configure the Custom Server</h2>
+        </div>
+
+        <ol class="steps">
+
+          <li class="step">
+            <div class="step-num-col">
+              <span class="step-num" aria-hidden="true"></span>
+            </div>
+            <div class="step-body">
+              <h3 class="step-title">Open RustDesk</h3>
+              <p class="step-desc">
+                Launch RustDesk after installation. You will see your <strong>ID</strong> and a
+                <strong>Password</strong> on the main screen. Keep this window open.<br>
+                You will need the <strong>ID</strong> and <strong>Password</strong> to receive support later.
+              </p>
+              <img class="step-img" src="image_0.png" width="912" height="740" loading="lazy"
+                alt="RustDesk main window. The left side shows the ID and the one time password of this computer.">
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-num-col">
+              <span class="step-num" aria-hidden="true"></span>
+            </div>
+            <div class="step-body">
+              <h3 class="step-title">Open Settings</h3>
+              <p class="step-desc">
+                Click the <strong>⋮ menu</strong> or gear icon in the top-right corner of the RustDesk window, then
+                select <strong>Settings</strong>.<br>
+                Inside Settings, switch to the <strong>Network</strong> tab and open <strong>ID/Relay server</strong>.
+              </p>
+              <img class="step-img" src="image_1.png" width="912" height="740" loading="lazy"
+                alt="RustDesk settings with the Network tab selected. The first entry is ID/Relay server.">
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-num-col">
+              <span class="step-num" aria-hidden="true"></span>
+            </div>
+            <div class="step-body">
+              <h3 class="step-title">Enter Server Details</h3>
+              <p class="step-desc">
+                In the <strong>ID/Relay server</strong> dialog, enter the following server details:<br>
+                <strong>ID Server:</strong> <code>rustdesk.ostendorf.systems</code><br>
+                <strong>Relay Server:</strong> <code>rustdesk.ostendorf.systems</code><br>
+                <strong>Key:</strong> <code class="break">dQCyNMENU+AL0caHkiH2cCvVssQS07G3chvyjUaEsMI=</code>
+              </p>
+              <p class="step-desc">
+                As an alternative, copy the server settings with the button below and paste them with the clipboard
+                icon in the top-right corner of the dialog.
+              </p>
+              <button type="button" class="copy-button" data-copy-server-settings>Copy Server Settings</button>
+              <p class="note">
+                <strong>Already set up before?</strong> If your RustDesk still shows <code>remote.ostendorf.cloud</code>
+                as ID server, change it once to the values above. The key stays the same.
+              </p>
+              <img class="step-img" src="image_2.png" width="912" height="740" loading="lazy"
+                alt="The ID/Relay server dialog with the fields ID server, Relay server, API server and Key, and a paste icon in its top-right corner.">
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-num-col">
+              <span class="step-num" aria-hidden="true"></span>
+            </div>
+            <div class="step-body">
+              <h3 class="step-title">Apply &amp; Verify</h3>
+              <p class="step-desc">
+                Click <strong>OK</strong> and close the settings window. RustDesk will reconnect to the new server
+                automatically. The status indicator on the main screen should turn
+                <strong class="text-ok">green</strong>. You're connected to the custom server and ready to receive
+                support.
+              </p>
+              <img class="step-img" src="image_0.png" width="912" height="740" loading="lazy"
+                alt="RustDesk main window with the status Ready and a green dot at the bottom.">
+            </div>
+          </li>
+
+        </ol>
+      </section>
+
+    </main>
+
+    <footer>
+      <span>remote.ostendorf.cloud (Self-Hosted RustDesk)</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://rustdesk.com" target="_blank" rel="noopener noreferrer">rustdesk.com</a>
+        <a href="https://github.com/rustdesk/rustdesk" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.simon-ostendorf.de/imprint">Impressum</a>
+        <a href="https://www.simon-ostendorf.de/privacy">Datenschutz</a>
+      </nav>
+    </footer>
+
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+
+</html>
