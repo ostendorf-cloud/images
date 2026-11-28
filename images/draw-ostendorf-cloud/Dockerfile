@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1
 
+# Copyright 2026 Simon Ostendorf
+# SPDX-License-Identifier: Apache-2.0
+
 # draw.ostendorf.cloud: upstream Excalidraw, built from its release source with
 # the own name and logo. The source is cloned at a tag and checked against its
 # commit, rebrand.sh patches it and fails when upstream moved what it looks for,
@@ -104,7 +107,8 @@ LABEL org.opencontainers.image.source="https://github.com/ostendorf-cloud/images
       org.opencontainers.image.title="draw-ostendorf-cloud" \
       org.opencontainers.image.description="Excalidraw ${EXCALIDRAW_VERSION} as draw.ostendorf.cloud" \
       org.opencontainers.image.version="${EXCALIDRAW_VERSION}" \
-      org.opencontainers.image.revision="${EXCALIDRAW_COMMIT}"
+      org.opencontainers.image.revision="${EXCALIDRAW_COMMIT}" \
+      org.opencontainers.image.licenses="Apache-2.0"
 
 COPY --from=build /app/excalidraw-app/build /usr/share/nginx/html
 

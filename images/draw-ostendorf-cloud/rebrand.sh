@@ -1,4 +1,7 @@
 #!/bin/sh
+# Copyright 2026 Simon Ostendorf
+# SPDX-License-Identifier: Apache-2.0
+#
 # Rebrands an upstream Excalidraw source tree before it is built, and checks the
 # built output afterwards. Every step fails loudly when upstream moved what it
 # looks for, so a change upstream stops the build instead of leaving the old
