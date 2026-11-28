@@ -1,0 +1,24 @@
+name: codeql
+
+# Scanning delegated to the organisation's shared reusable workflow. The repository holds
+# workflow files and Dockerfiles, and CodeQL reads only the workflow files.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # CodeQL's own recommended default: a weekly run catches newly
+    # disclosed vulnerability patterns in code that has not changed.
+    - cron: "41 3 * * 1"
+
+permissions:
+  security-events: write
+  contents: read
+  actions: read
+
+jobs:
+  analyze:
+    uses: ostendorf-cloud/workflows/.github/workflows/reusable-codeql.yaml@v0
+    with:
+      languages: '["actions"]'
