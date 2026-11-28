@@ -1,0 +1,5 @@
+README.md
+*.out
+*.test
+*.prof
+coverage*

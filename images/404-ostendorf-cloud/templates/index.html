@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+{{- /* Copyright 2026 Simon Ostendorf. SPDX-License-Identifier: Apache-2.0 */}}
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>404 - Page Not Found</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    {{- with .Photo}}
+    <a class="background" href="{{.PageURL}}" target="_blank" rel="noopener" aria-label="Photo on Unsplash">
+      <img src="{{.ImageURL}}" alt="{{.Alt}}">
+    </a>
+    {{- else}}
+    <div class="background gradient"></div>
+    {{- end}}
+    <main>
+      <h1>404 - Page Not Found</h1>
+    </main>
+    <footer>
+      <p class="legal">
+        <a href="https://www.simon-ostendorf.de/privacy" target="_blank" rel="noopener">Privacy Policy / Datenschutzerklärung</a>
+        <span aria-hidden="true">|</span>
+        <a href="https://www.simon-ostendorf.de/imprint" target="_blank" rel="noopener">Imprint / Impressum</a>
+      </p>
+      {{- with .Photo}}
+      <p class="credit">
+        Photo by <a href="{{.PhotographerURL}}" target="_blank" rel="noopener">{{.PhotographerName}}</a>
+        on <a href="{{$.UnsplashURL}}" target="_blank" rel="noopener">Unsplash</a>
+      </p>
+      {{- end}}
+    </footer>
+  </body>
+</html>
