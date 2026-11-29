@@ -65,6 +65,7 @@ tasks:
     desc: Shell script tests
     cmds:
       - scripts/list-images_test.sh
+      - scripts/changed-images_test.sh
 
   check:
     desc: Every check, one after another

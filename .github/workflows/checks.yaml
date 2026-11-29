@@ -85,8 +85,9 @@ jobs:
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78  # v5.3.0
       - run: task --trusted-hosts github.com test:shell
 
-  # Lists images/<name>/ directories that hold a Dockerfile. The build job below runs once per
-  # image and platform, so a new image directory joins the matrix without a change here.
+  # Lists the images to build. A pull request gets only the images it changes, plus every image
+  # when it changes a shared file. A push to main gets every image. The build job below runs once
+  # per image and platform, so a new image directory joins the matrix without a change here.
   images:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -94,11 +95,25 @@ jobs:
       images: ${{ steps.list.outputs.images }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # The script diffs against the merge base of the base branch, which needs the history of
+          # both branches. A shallow checkout has no merge base, and the script then fails.
+          fetch-depth: 0
       - id: list
-        run: echo "images=$(scripts/list-images.sh)" >> "${GITHUB_OUTPUT}"
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            images="$(scripts/changed-images.sh "origin/${BASE_REF}")"
+          else
+            images="$(scripts/list-images.sh)"
+          fi
+          echo "images=${images}" | tee -a "${GITHUB_OUTPUT}"
 
-  # Builds every image for both platforms on a native runner each, without pushing. An empty
-  # image list is not a valid matrix, so the job waits for the first image directory.
+  # Builds the listed images for both platforms on a native runner each, without pushing. An
+  # empty image list is not a valid matrix, so the job is skipped when a pull request changes no
+  # image, and when the repository holds none yet.
   docker-build:
     needs: images
     if: needs.images.outputs.images != '[]'
