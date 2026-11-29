@@ -11,7 +11,7 @@
 # Digests from `crane digest` of each tag, which prints the manifest list
 # digest of a multi platform tag.
 ARG NODE_IMAGE=docker.io/library/node:22-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
-ARG NGINX_IMAGE=docker.io/nginxinc/nginx-unprivileged:1.30.5-alpine3.24@sha256:56b8272e43a0525f67aed68d1e0794a712d10e3e45a563e118e9a77c817e6f86
+ARG NGINX_IMAGE=docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine3.24@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 
 # Upstream release and the commit its tag points at:
 # `git ls-remote --tags https://github.com/excalidraw/excalidraw.git <tag>`.
