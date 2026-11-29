@@ -45,9 +45,14 @@ task check
 
 ## Workflows
 
-- `checks.yaml` runs one job per lint task and builds every image on both platforms without pushing.
+- `checks.yaml` runs one job per lint task and builds images on both platforms without pushing.
+- A pull request builds only the images with changed files under `images/<name>/`.
+- A change to `.github/workflows/checks.yaml` or `scripts/` builds every image. A push to `main` does too.
+- A pull request that changes no image builds nothing, and `docker-build` is skipped.
 - `publish.yaml` runs on a published release and pushes only the image the tag `<name>/v<version>` names.
 - `scripts/list-images.sh` discovers the images from `images/*/Dockerfile`. No workflow lists an image by hand.
+- `scripts/changed-images.sh <base ref>` narrows that list to the changed images.
+- The `images` job checks out with full history, because the script diffs against the merge base.
 - `release-me.yaml` lists one component per image directory. A new image adds its component there.
 - Every `task` call in CI passes `--trusted-hosts github.com`, because of the remote include.
 - No `docs/adr` or `docs/concepts` exists until a record needs one.

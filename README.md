@@ -47,8 +47,11 @@ Layout:
 - `images/<name>/` holds one image: its `Dockerfile`, its sources and its own `README.md`.
 - Nothing is shared between two image directories.
 - `scripts/list-images.sh` lists the images from the tree. The workflows build and publish that list.
+- `scripts/changed-images.sh <base ref>` lists only the images a pull request changes.
 - Every image is one component in `release-me.yaml`, so a change to one image releases only that image.
-- A pull request builds every image for both platforms without pushing.
+- A pull request builds the images it changes for both platforms without pushing.
+- A change to `.github/workflows/checks.yaml` or `scripts/` builds every image, and so does a push to `main`.
+- A pull request that changes no image runs no build.
 
 Releases are driven by release-me.
 Merging a release pull request tags the component as `<name>/v<version>` and publishes its release.
