@@ -92,9 +92,9 @@ func TestEveryPathIsNotFound(t *testing.T) {
 			body := rec.Body.String()
 			for _, want := range []string{
 				"404 - Page Not Found",
-				`href="https://www.simon-ostendorf.de/privacy"`,
+				`href="https://simon-ostendorf.de/privacy"`,
 				"Privacy Policy / Datenschutzerklärung",
-				`href="https://www.simon-ostendorf.de/imprint"`,
+				`href="https://simon-ostendorf.de/imprint"`,
 				"Imprint / Impressum",
 				`<link rel="stylesheet" href="/static/style.css">`,
 			} {
