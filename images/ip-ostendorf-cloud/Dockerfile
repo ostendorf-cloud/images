@@ -4,7 +4,7 @@
 # ip.ostendorf.cloud, ipv4.ostendorf.cloud and ipv6.ostendorf.cloud: the
 # client's address as plain text, or as JSON on /json. nginx alone, no
 # application: the answer is one variable.
-FROM docker.io/nginxinc/nginx-unprivileged:1.30.5-alpine3.24@sha256:ed04ec1ff34502c339ee5c3ae3f855442398edc1d05591e2b98981dcbbd20b1e
+FROM docker.io/nginxinc/nginx-unprivileged:1.30.5-alpine3.24@sha256:56b8272e43a0525f67aed68d1e0794a712d10e3e45a563e118e9a77c817e6f86
 
 LABEL org.opencontainers.image.source="https://github.com/ostendorf-cloud/images" \
       org.opencontainers.image.title="ip-ostendorf-cloud" \
