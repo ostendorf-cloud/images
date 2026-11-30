@@ -10,5 +10,13 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nARG \\S+=(?<currentValue>\\S+)"
       ]
     }
+  ],
+  "packageRules": [
+    {
+      "description": "Excalidraw 0.18.0 declares node 18 to 22 in its engines and builds with Yarn 1, which Node 26 images no longer bundle. The draw image stays on Node 22 until upstream supports a newer Node. Remove this rule then.",
+      "matchFileNames": ["images/draw-ostendorf-cloud/Dockerfile"],
+      "matchPackageNames": ["docker.io/library/node"],
+      "allowedVersions": "<23"
+    }
   ]
 }
