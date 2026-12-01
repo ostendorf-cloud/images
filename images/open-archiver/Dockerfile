@@ -13,7 +13,7 @@
 
 # Digest from `crane digest docker.io/library/node:22-alpine3.24`, which prints
 # the manifest list digest of a multi platform tag.
-ARG NODE_IMAGE=docker.io/library/node:26-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+ARG NODE_IMAGE=docker.io/library/node:26-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 
 # Upstream release and the commit its tag points at (a lightweight tag):
 # `git ls-remote --tags https://github.com/LogicLabs-OU/OpenArchiver.git <tag>`.
