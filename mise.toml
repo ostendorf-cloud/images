@@ -9,7 +9,7 @@ markdownlint-cli2 = "0.24.2"
 gitleaks = "8"
 hadolint = "2"
 # scripts/ holds the image matrix discovery, so the shell gets a linter and a formatter.
-shellcheck = "0.11"
+shellcheck = "0.12.0"
 shfmt = "3"
 # addlicense has no short name in the mise registry, so it needs the explicit aqua backend prefix.
 "aqua:google/addlicense" = "1.2.0"
