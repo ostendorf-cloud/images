@@ -12,9 +12,13 @@
 
 ## 📦 Remote support
 
-Open [remote.ostendorf.cloud](https://remote.ostendorf.cloud), choose the format and processor for your computer and install RustDesk. Use **Copy Server Settings** and paste the settings into the RustDesk ID/Relay server dialog. Both servers use `rustdesk.ostendorf.cloud`. Leave the API server blank.
+Open [remote.ostendorf.cloud](https://remote.ostendorf.cloud), choose the format and processor for your computer and install RustDesk. Use **Copy settings** and paste the settings into the RustDesk ID/Relay server dialog. Both servers use `rustdesk.ostendorf.cloud`. Leave the API server blank.
 
-The [archived page](https://github.com/ostendorf-cloud/images-old/tree/9eed647bd5bbf9b9d8fda542ae015ff49b4a5bb2/images/remote-ostendorf-cloud) and [Apache-2.0 license](LICENSE) came from images-old. The HTML, script and stylesheet now use the new host and direct downloads. Illustrations replace the main window and server dialog in `image_0.png` and `image_2.png` to omit device credentials and old settings. The network screenshot and favicon are unchanged.
+The [archived page](https://github.com/ostendorf-cloud/images-old/tree/9eed647bd5bbf9b9d8fda542ae015ff49b4a5bb2/images/remote-ostendorf-cloud) and [Apache-2.0 license](LICENSE) came from images-old. The static Nuxt site keeps the favicon and import format. German is at `/` and English at `/en/`. Both work without JavaScript. After loading, the browser highlights the detected desktop system and enables copying.
+
+The drawings follow the [RustDesk 1.5.5 desktop source](https://github.com/rustdesk/rustdesk/tree/1.5.5/flutter/lib/desktop/pages). Compare the ID menu in `desktop_home_page.dart`, the network list in `desktop_setting_page.dart` and the connection status in `connection_page.dart`. Check the server dialog in `mobile/widgets/dialog.dart` and the import and export buttons in `common/widgets/setting_widgets.dart` under `flutter/lib`. Check labels in `src/lang/de.rs` and `src/lang/en.rs`.
+
+The imprint and privacy pages use the shared blocks from [ui](https://github.com/ostendorf-cloud/ui). Its legal texts are all rights reserved. At deployment set `STATIC_SERVER_VAR_OPERATOR_NAME`, `STATIC_SERVER_VAR_OPERATOR_STREET`, `STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE`, `STATIC_SERVER_VAR_OPERATOR_CITY` and `STATIC_SERVER_VAR_OPERATOR_EMAIL`. Set the applicable hosting and Cloudflare flags from [the manifest](build/remote-ostendorf-cloud/static-server.yaml) with the same `STATIC_SERVER_VAR_` prefix and uppercase names. Without operator details the pages still link to the original legal pages.
 
 The clipboard holds compact JSON with `host`, `relay`, `api` and the original public `key`. Encode the JSON as Base64, then reverse the characters. The page test checks the SHA-256 fingerprint of the archived key text.
 
@@ -32,7 +36,7 @@ mise exec -- task dev
 
 Open [localhost on port 8080](http://127.0.0.1:8080). The preview uses a read-only filesystem. The two-platform build stays in the local build cache. Without Docker, run `mise exec -- task check:page` and `mise exec -- task check:actions-lint`. The signature check needs a GitHub pull request.
 
-For a download update, compare the [RustDesk release files](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) with the links under `build/remote-ostendorf-cloud/public/`. Change the version in the links, this reference and the page test together. Follow each redirect and compare the attachment filename with the selected format and architecture. Check the cards on a phone and desktop and open the imprint and privacy pages.
+For a download update, compare the [RustDesk release files](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) with the links under `build/remote-ostendorf-cloud/app/components/Support.vue`. Change the version in the links, this reference and the page test together. Follow each redirect and compare the attachment filename with the selected format and architecture. Check the cards on a phone and desktop and open the imprint and privacy pages.
 
 ## 🚀 First publish
 

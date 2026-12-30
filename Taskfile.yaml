@@ -19,6 +19,7 @@ tasks:
   check:page:
     desc: Check page content, clipboard and publishing safeguards
     cmds:
+      - cd "$CONTEXT" && npm ci --no-audit --no-fund && npm run generate
       - node --test tests/page.test.mjs
       - python -B -m unittest discover -s tests
 

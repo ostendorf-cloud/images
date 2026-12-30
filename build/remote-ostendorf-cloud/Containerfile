@@ -1,4 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS site
+WORKDIR /site
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npm run generate
+
 FROM ghcr.io/ostendorf-cloud/static-server:0.4.2@sha256:5a0d1fafd0b2281d8e33db811885a31b63cbc916c4d3060c91c7f0dea4ad62ac
 ARG VERSION=local
 ARG REVISION=unknown
@@ -6,7 +13,7 @@ LABEL org.opencontainers.image.source="https://github.com/ostendorf-cloud/images
       org.opencontainers.image.revision="${REVISION}" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.licenses="Apache-2.0"
-COPY --chmod=u=rwX,go=rX public/ /public/
+COPY --from=site --chmod=u=rwX,go=rX /site/.output/public/ /public/
 COPY --chmod=644 static-server.yaml /static-server.yaml
 ENV STATIC_SERVER_LISTEN_ADDR=:8080
 EXPOSE 8080

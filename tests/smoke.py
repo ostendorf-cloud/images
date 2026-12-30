@@ -3,7 +3,7 @@ import json
 import subprocess
 import sys
 import time
-from pathlib import Path
+import re
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
@@ -26,10 +26,20 @@ def probe(base, request=urlopen, clock=time.monotonic, sleep=time.sleep):
                 raise
             sleep(0.25)
 
-    for file in Path("build/remote-ostendorf-cloud/public").iterdir():
-        path = "" if file.name == "index.html" else file.name
-        with request(base + "/" + path, timeout=5) as response:
-            assert response.read() == file.read_bytes(), path
+    assets = set()
+    for prefix in ["/", "/en/"]:
+        for page in ["", "imprint/", "privacy/"]:
+            with request(base + prefix + page, timeout=5) as response:
+                html = response.read().decode()
+                assert "__ss_" not in html
+                if not page:
+                    assert html.count("<code>rustdesk.ostendorf.cloud</code>") == 2
+                else:
+                    assert "https://simon-ostendorf.de/" + page.rstrip("/") in html
+                assets.update(re.findall(r'(?:src|href)="(/[^"]+)"', html))
+    for path in assets:
+        with request(base + path, timeout=5) as response:
+            assert response.read(), path
     try:
         request(base + "/missing", timeout=5)
     except HTTPError as error:

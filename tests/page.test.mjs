@@ -1,85 +1,119 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import test from "node:test";
-import vm from "node:vm";
+import { copySettings } from "../build/remote-ostendorf-cloud/app/settings.mjs";
 
-const root = "build/remote-ostendorf-cloud/public/";
-const html = readFileSync(root + "index.html", "utf8");
-const script = readFileSync(root + "script.js", "utf8");
+const root = "build/remote-ostendorf-cloud/.output/public";
+const read = (path) => readFileSync(root + path + "index.html", "utf8");
 
-function setup(writeText) {
-  const button = {
-    dataset: {},
-    classList: { toggle() {} },
-    addEventListener(event, callback) {
-      assert.equal(event, "click");
-      this.click = callback;
-    },
-  };
-  const document = {
-    querySelectorAll(selector) {
-      assert.equal(selector, "[data-copy-server-settings]");
-      assert.match(html, /<button [^>]*data-copy-server-settings>/);
-      return [button];
-    },
-    createElement: () => ({ setAttribute() {}, select() {}, setSelectionRange() {} }),
+test("clipboard rejection allows retry with the archived public key", async () => {
+  let payload;
+  globalThis.window = { isSecureContext: true };
+  globalThis.document = {
+    createElement: () => ({
+      setAttribute() {},
+      select() {},
+      setSelectionRange() {},
+    }),
     body: { appendChild() {}, removeChild() {} },
     execCommand: () => false,
   };
-  vm.runInNewContext(script, {
-    document, navigator: { clipboard: { writeText } }, window: { isSecureContext: true },
-    setTimeout() {}, clearTimeout() {},
-  });
-  return button;
-}
-
-test("copy matches both displayed servers and the archived public key", async () => {
-  let payload;
-  const button = setup(text => { payload = text; });
-  await button.click();
-  assert.equal(button.textContent, "Copied!");
+  navigator.clipboard = {
+    writeText: async () => {
+      throw Error("denied");
+    },
+  };
+  await assert.rejects(copySettings(), /rejected/);
+  navigator.clipboard.writeText = (text) => {
+    payload = text;
+  };
+  await copySettings();
   const host = "rustdesk.ostendorf.cloud";
-  for (const field of ["ID", "Relay"]) {
-    assert.ok(html.includes(`<strong>${field} Server:</strong> <code>${host}</code>`));
+  for (const path of ["/", "/en/"]) {
+    const html = read(path);
+    const values = [...html.matchAll(/<code>([^<]*)<\/code>/g)].map(
+      (m) => m[1],
+    );
+    const key = values[3];
+    assert.deepEqual(values, [host, host, "", key]);
+    assert.equal(
+      createHash("sha256").update(key).digest("hex"),
+      "d2f3c55a7a2434026c231e6836dc6739997596241d4786e4a7f3bc90a44ee18d",
+    );
+    assert.deepEqual(JSON.parse(atob([...payload].reverse().join(""))), {
+      host,
+      relay: host,
+      api: "",
+      key,
+    });
   }
-  assert.doesNotMatch(html + script, /ostendorf\.systems|<code>remote\.ostendorf\.cloud/);
-  const key = html.match(/Key:<\/strong> <code class="break">([^<]+)/)[1];
-  assert.equal(createHash("sha256").update(key).digest("hex"),
-    "d2f3c55a7a2434026c231e6836dc6739997596241d4786e4a7f3bc90a44ee18d");
-  assert.deepEqual(JSON.parse(atob([...payload].reverse().join(""))),
-    { host, relay: host, api: "", key });
 });
 
-test("rejected clipboard and fallback allow a second attempt", async () => {
-  let denied = true;
-  const button = setup(() => { if (denied) throw Error("denied"); });
-  await button.click();
-  assert.equal(button.textContent, "Failed to copy");
-  denied = false;
-  await button.click();
-  assert.equal(button.textContent, "Copied!");
-});
-
-test("local assets, architecture labels and destinations", () => {
-  const local = new Set(["index.html"]);
-  const external = [];
-  for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-    if (url.startsWith("https://")) external.push(url);
-    else local.add(url);
-  }
-  assert.deepEqual([...local].sort(), readdirSync(root).sort());
-  for (const file of local) assert.ok(readFileSync(root + file).length);
-  const expected = ["https://rustdesk.com/download", "https://rustdesk.com",
-    "https://github.com/rustdesk/rustdesk", "https://simon-ostendorf.de/imprint",
-    "https://simon-ostendorf.de/privacy"];
-  for (const ext of ["exe", "dmg", "deb", "AppImage"]) {
-    for (const [arch, label] of [["x86_64", "x86-64"], ["aarch64", "ARM64"]]) {
-      const url = `https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-${arch}.${ext}`;
-      expected.push(url);
-      assert.ok(html.includes(`href="${url}">${ext === "AppImage" ? ext : ext.toUpperCase()} · ${label}</a>`));
-    }
-  }
-  assert.deepEqual(external.sort(), expected.sort());
-});
+for (const [path, lang] of [
+  ["/", "de"],
+  ["/en/", "en"],
+]) {
+  test(
+    lang + " has neutral static cards, drawings, assets and legal pages",
+    () => {
+      const html = read(path);
+      assert.match(html, new RegExp('<html[^>]+lang="' + lang + '"'));
+      assert.doesNotMatch(
+        html,
+        /ostendorf\.systems|<code>remote\.ostendorf\.cloud/,
+      );
+      assert.equal(html.match(/<article(?: |>)/g).length, 3);
+      assert.doesNotMatch(html, /<article[^>]*class="[^"]*me/);
+      assert.equal(html.match(/class="win"/g).length, 4);
+      assert.ok(
+        html.includes(
+          lang === "de"
+            ? "Serverkonfiguration importieren"
+            : "Import server config",
+        ),
+      );
+      for (const page of ["imprint", "privacy"]) {
+        const url = path + page + "/";
+        assert.ok(html.includes('href="' + url + '"'));
+        const legal = read(url);
+        assert.ok(legal.includes("data-ss-operator"));
+        assert.ok(
+          legal.includes('href="https://simon-ostendorf.de/' + page + '"'),
+        );
+      }
+      for (const [, url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) {
+        assert.ok(
+          statSync(
+            root + url.split("?")[0] + (url.endsWith("/") ? "index.html" : ""),
+          ).size,
+          url,
+        );
+      }
+      const external = [...html.matchAll(/href="(https:[^"]+)"/g)].map(
+        (m) => m[1],
+      );
+      const expected = [
+        "https://rustdesk.com/download",
+        "https://rustdesk.com",
+        "https://github.com/rustdesk/rustdesk",
+      ];
+      for (const ext of ["exe", "dmg", "deb", "AppImage"]) {
+        for (const [arch, label] of [
+          ["x86_64", "x86-64"],
+          ["aarch64", "ARM64"],
+        ]) {
+          const url = `https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-${arch}.${ext}`;
+          expected.push(url);
+          assert.ok(
+            html.includes(
+              `href="${url}">${ext === "AppImage" ? ext : ext.toUpperCase()} · ${label}</a>`,
+            ),
+          );
+        }
+      }
+      assert.deepEqual(external.sort(), expected.sort());
+    },
+  );
+}
