@@ -36,10 +36,12 @@ For a download update, compare the [RustDesk release files](https://github.com/r
 
 ## 🚀 First publish
 
-Complete these checks before the first main run.
+Before merging into `main`, check the following settings.
 
-- [ ] Install the release GitHub App on `ostendorf-cloud/images` with write access to contents, pull requests and issues. In organization or repository Actions settings, expose the client ID as variable `GH_APP_RELEASE_CLIENT_ID` and the private key as secret `GH_APP_RELEASE_PRIVATE_KEY`. Confirm the App may create labels. With that authorization, run `mise exec -- release-me check` with the App token in `GITHUB_TOKEN`. This creates missing labels.
+- [ ] Install the release GitHub App on `ostendorf-cloud/images` with write access to contents, pull requests and issues. In organization or repository Actions settings, expose the client ID as variable `GH_APP_RELEASE_CLIENT_ID` and the private key as secret `GH_APP_RELEASE_PRIVATE_KEY`.
 - [ ] In the GHCR package settings, grant this repository Actions write access to `ghcr.io/ostendorf-cloud/images/remote-ostendorf-cloud`. Check pull access for consumers including the Harbor GHCR proxy. Confirm native runners are available on `ubuntu-latest` and `ubuntu-24.04-arm`.
+
+After the merge, watch the first [release workflow run](https://github.com/ostendorf-cloud/images/actions/workflows/release.yaml) on `main`. When release-me prepares the release pull request, it checks for missing labels and creates them with the App token. Confirm that the run succeeds and that [the repository labels](https://github.com/ostendorf-cloud/images/labels) include `release: pending` and `release: tagged`.
 
 ## 🔖 Releases
 
