@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0
+name: publish
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  select:
+    if: >-
+      !github.event.release.prerelease && !github.event.release.draft &&
+      startsWith(github.ref, 'refs/tags/remote-ostendorf-cloud/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      stable: ${{ steps.tag.outputs.stable }}
+    steps:
+      - id: tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          number='(0|[1-9][0-9]*)'
+          if [[ "$TAG" =~ ^remote-ostendorf-cloud/v$number\.$number\.$number$ && "$GITHUB_REF" == "refs/tags/$TAG" ]]; then
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: select
+    if: needs.select.outputs.stable == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build.yaml
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: task release:sign
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}

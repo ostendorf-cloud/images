@@ -9,3 +9,4 @@ trivy = "0.77.0"
 cosign = "3.1.7"
 "github:ostendorf-cloud/scripts" = { version = "0.1.0", asset_pattern = "oc-checks.tar.gz", filter_bins = "oc-checks" }
 "github:ostendorf-cloud/release-me" = "0.8.0"
+crane = "0.22.1"

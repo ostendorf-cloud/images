@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+name: release-candidate
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build.yaml

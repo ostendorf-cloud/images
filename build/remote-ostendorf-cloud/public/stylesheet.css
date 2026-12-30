@@ -34,7 +34,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Grid background */
 body::before {
   content: '';
   position: fixed;
@@ -61,7 +60,6 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* ── HEADER ── */
 header {
   padding: 56px 0 48px;
   border-bottom: 1px solid var(--border);
@@ -121,7 +119,6 @@ h1 span {
   line-height: 1.6;
 }
 
-/* ── SECTIONS ── */
 section {
   padding: 52px 0;
   border-bottom: 1px solid var(--border);
@@ -151,7 +148,6 @@ section {
   letter-spacing: -0.01em;
 }
 
-/* ── DOWNLOAD CARDS ── */
 .download-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -278,7 +274,6 @@ section {
   border-color: var(--border-hover);
 }
 
-/* ── STEPS ── */
 .steps {
   list-style: none;
   counter-reset: step;
@@ -292,7 +287,6 @@ section {
   counter-increment: step;
 }
 
-/* vertical line */
 .step:not(:last-child) .step-num-col::after {
   content: '';
   position: absolute;
@@ -388,7 +382,6 @@ section {
   border-radius: 0 8px 8px 0;
 }
 
-/* code / path highlight */
 code {
   font-family: var(--font-mono);
   font-size: 0.85em;
@@ -402,7 +395,6 @@ code.break {
   word-break: break-all;
 }
 
-/* ── COPY BUTTON ── */
 .copy-button {
   display: inline-flex;
   align-items: center;
@@ -444,7 +436,6 @@ code.break {
   opacity: 0;
 }
 
-/* ── FOOTER ── */
 footer {
   padding: 32px 0;
   color: var(--muted);
@@ -472,7 +463,6 @@ footer a:hover {
   color: var(--text);
 }
 
-/* animate on load */
 @keyframes fadeUp {
   from {
     opacity: 0;
