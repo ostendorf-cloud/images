@@ -21,7 +21,7 @@ def probe(base, request=urlopen, clock=time.monotonic, sleep=time.sleep):
             with request(base + "/healthz", timeout=2) as response:
                 assert json.load(response)["status"] == "ok"
             break
-        except URLError:
+        except (URLError, ConnectionResetError):
             if clock() >= deadline:
                 raise
             sleep(0.25)

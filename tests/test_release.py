@@ -2,7 +2,7 @@
 import io
 import subprocess
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 from urllib.error import URLError
 
 from scripts import publish
@@ -81,15 +81,30 @@ class SmokeTests(unittest.TestCase):
                                          "--cap-drop=ALL", "--security-opt=no-new-privileges", "-p"])
             self.assertEqual(args[7:], ["127.0.0.1::8080", *(["--user", user] if user else []), ref])
 
-    def test_probe_timeout_and_readiness(self):
+    def test_probe_timeout_and_readiness(self) -> None:
         base = "http://127.0.0.1:8080"
-        with patch("smoke.urlopen") as request:
-            request.side_effect = URLError("starting")
-            with self.assertRaises(URLError):
-                probe(base, request, iter([0, 19, 20]).__next__, lambda _: None)
-            self.assertEqual(request.call_count, 2)
-            request.assert_called_with(base + "/healthz", timeout=2)
-            request.side_effect = [io.BytesIO(b'{"status":"ok"}'), RuntimeError("asset")]
-            with self.assertRaisesRegex(RuntimeError, "asset"):
-                probe(base, request)
-            self.assertNotEqual(request.call_args.args[0], base + "/healthz")
+        for error in (URLError, ConnectionResetError):
+            with self.subTest(error=error.__name__):
+                request = Mock(side_effect=error("starting"))
+                with self.assertRaises(error):
+                    probe(base, request, iter([0, 19, 20]).__next__, Mock())
+                self.assertEqual(request.call_args_list, [call(base + "/healthz", timeout=2)] * 2)
+
+    def test_probe_continues_after_startup_reset(self) -> None:
+        base = "http://127.0.0.1:8080"
+        request = Mock(side_effect=[
+            ConnectionResetError("starting"),
+            io.BytesIO(b'{"status":"ok"}'),
+            ConnectionResetError("page"),
+        ])
+        sleep = Mock()
+
+        with self.assertRaisesRegex(ConnectionResetError, "page"):
+            probe(base, request, iter([0, 1]).__next__, sleep)
+
+        sleep.assert_called_once_with(0.25)
+        self.assertEqual(request.call_args_list, [
+            call(base + "/healthz", timeout=2),
+            call(base + "/healthz", timeout=2),
+            call(base + "/", timeout=5),
+        ])
