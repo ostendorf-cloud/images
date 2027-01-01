@@ -278,39 +278,16 @@ nav a {
   background: var(--card);
 }
 
-nav i {
+nav img,
+nav svg {
   flex: none;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-}
-
-nav svg {
-  width: 20px;
-  height: 20px;
 }
 
 .person {
-  background: #3b82f6;
-}
-
-.dev {
-  background: #8b5cf6;
-}
-
-.tech {
-  background: #f59e0b;
-}
-
-.profiles {
-  background: #10b981;
-}
-
-.status {
-  background: #2563eb;
+  fill: light-dark(oklch(0.43 0.12 258), oklch(0.72 0.1 258));
+  stroke: none;
 }
 
 nav b,

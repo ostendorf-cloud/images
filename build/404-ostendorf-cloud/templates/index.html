@@ -60,23 +60,24 @@
       <div>
         <nav aria-label="{{.Text.links}}" data-label="links">
           <a href="https://simon-ostendorf.de">
-            <i class="person"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>
+            {{- /* Inline, because its tile follows the color mode of the page, which an image file cannot see in every browser. */}}
+            <svg viewBox="0 0 32 32" aria-hidden="true"><rect class="person" width="32" height="32" rx="7"/><path d="M21.5 11C21.5 8.2 10.5 8 10.5 12.4C10.5 17 21.5 15 21.5 19.6C21.5 24 10.5 23.8 10.5 21" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span><b>simon-<wbr>ostendorf.de</b><small data-text="person">{{.Text.person}}</small></span>
           </a>
           <a href="https://ostendorf.dev">
-            <i class="dev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></i>
+            <img src="{{asset "logos/ostendorf.dev.svg"}}" alt="" width="38" height="38">
             <span><b>ostendorf.dev</b><small data-text="dev">{{.Text.dev}}</small></span>
           </a>
           <a href="https://ostendorf.tech">
-            <i class="tech"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3Z"/></svg></i>
+            <img src="{{asset "logos/ostendorf.tech.svg"}}" alt="" width="38" height="38">
             <span><b>ostendorf.tech</b><small data-text="tech">{{.Text.tech}}</small></span>
           </a>
           <a href="https://me.ostendorf.link">
-            <i class="profiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></i>
+            <img src="{{asset "logos/me.ostendorf.link.svg"}}" alt="" width="38" height="38">
             <span><b>me.<wbr>ostendorf.link</b><small data-text="profiles">{{.Text.profiles}}</small></span>
           </a>
           <a href="https://status.ostendorf.cloud">
-            <i class="status"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10.5 23h11.3a5 5 0 0 0 .7-9.95A7 7 0 0 0 9.2 12.3 5.4 5.4 0 0 0 10.5 23Z"/><path d="M11 17.8h2.6l1.6-3 2.4 5 1.5-2h2.4"/></svg></i>
+            <img src="{{asset "logos/status.ostendorf.cloud.svg"}}" alt="" width="38" height="38">
             <span><b>status.<wbr>ostendorf.cloud</b><small data-text="status">{{.Text.status}}</small></span>
           </a>
         </nav>

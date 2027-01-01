@@ -163,7 +163,14 @@ func TestHealthz(t *testing.T) {
 
 func TestStaticFiles(t *testing.T) {
 	srv := &Server{Logger: discard}
-	for name, contentType := range map[string]string{"style.css": "text/css", "preferences.js": "text/javascript"} {
+	for name, contentType := range map[string]string{
+		"style.css":                        "text/css",
+		"preferences.js":                   "text/javascript",
+		"logos/ostendorf.dev.svg":          "image/svg+xml",
+		"logos/ostendorf.tech.svg":         "image/svg+xml",
+		"logos/me.ostendorf.link.svg":      "image/svg+xml",
+		"logos/status.ostendorf.cloud.svg": "image/svg+xml",
+	} {
 		target, err := assetURL(name)
 		if err != nil {
 			t.Fatal(err)

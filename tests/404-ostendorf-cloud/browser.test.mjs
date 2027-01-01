@@ -112,6 +112,15 @@ const scheme = (page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 const light = "rgb(238, 242, 247)";
 const dark = "rgb(15, 23, 32)";
+const tile = (page) =>
+  page.locator("nav .person").evaluate((element) => {
+    const { fill, stroke } = getComputedStyle(element);
+    return { fill, stroke };
+  });
+const tiles = {
+  [light]: { fill: "oklch(0.43 0.12 258)", stroke: "none" },
+  [dark]: { fill: "oklch(0.72 0.1 258)", stroke: "none" },
+};
 
 before(async () => {
   directory = await mkdtemp(join(tmpdir(), "404-"));
@@ -226,6 +235,7 @@ describe("the page", { concurrency: 6 }, () => {
       for (const step of ["choice", "reload"]) {
         if (step === "reload") await page.reload();
         assert.equal(await scheme(page), color, `${name} after ${step}`);
+        assert.deepEqual(await tile(page), tiles[color], `${name} after ${step}`);
         assert.equal(await page.evaluate(() => localStorage.getItem("ui-color-mode")), stored);
         assert.ok(await page.locator(`#theme .choice-${name.toLowerCase()}`).isVisible());
         assert.equal(await page.locator("#theme > span:visible").count(), 1);
@@ -365,6 +375,35 @@ describe("the page", { concurrency: 6 }, () => {
     for (const { headers } of requests) {
       assert.equal(headers.referer, undefined);
     }
+  });
+
+  test("every card shows the logo of its site from this server", async (t) => {
+    const page = await openPage(t);
+    const logos = await page.locator("nav a").evaluateAll((cards) =>
+      cards.map((card) => {
+        const logo = card.querySelector("img, svg");
+        const { width, height } = logo.getBoundingClientRect();
+        const source = logo.currentSrc && new URL(logo.currentSrc);
+        return {
+          site: card.hostname,
+          size: [width, height],
+          local: !source || source.origin === location.origin,
+          file: source && source.pathname,
+          drawn: !source || logo.naturalWidth > 0,
+        };
+      }),
+    );
+    const files = ["ostendorf.dev", "ostendorf.tech", "me.ostendorf.link", "status.ostendorf.cloud"];
+    assert.deepEqual(logos, [
+      { site: "simon-ostendorf.de", size: [38, 38], local: true, file: undefined, drawn: true },
+      ...files.map((site) => ({
+        site,
+        size: [38, 38],
+        local: true,
+        file: `/static/logos/${site}.svg`,
+        drawn: true,
+      })),
+    ]);
   });
 
   test("the cards stand in one row or one column without overflow", async (t) => {

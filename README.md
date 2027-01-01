@@ -69,6 +69,8 @@ ALLOWED_DOMAINS=example.com REPORT_EMAIL=reports@example.com LISTEN_ADDR=127.0.0
 
 Open [an example address](http://127.0.0.1:8080/?host=shop.example.com&path=/light). To see photos, set `UNSPLASH_ACCESS_KEY_FILE` too.
 
+The logos on the cards are copies of the logos of the five sites. Four are files in `static/logos`. The one of simon-ostendorf.de is in `templates/index.html`, because its tile follows the color mode chosen on the page. Update the copy when a site changes its logo.
+
 Run `mise exec -- task check:error-page` for the Go tests and `mise exec -- task check:error-page-browser` for Chromium and Lighthouse. The second one downloads Chromium. Lighthouse rates Best Practices at 96, because Chrome logs the 404 status of the page itself as an error. The test fails on any other finding. With Docker, `mise exec -- task check:error-page-container` scans and tests the image, and `mise exec -- task dev COMPONENT=404-ostendorf-cloud` starts it with `ALLOWED_DOMAINS` and `REPORT_EMAIL` of your shell.
 
 ### Handoff to infrastructure
