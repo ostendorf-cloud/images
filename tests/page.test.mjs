@@ -51,6 +51,31 @@ test("clipboard rejection allows retry with the archived public key", async () =
   }
 });
 
+test("only the German start page follows a stored language", () => {
+  const script = (path) =>
+    read(path).match(/<script>([^<]*ui-locale[^<]*)<\/script>/)?.[1];
+  for (const path of ["/en/", "/privacy/", "/en/privacy/", "/imprint/"]) {
+    assert.equal(script(path), undefined, path);
+  }
+  const visit = (getItem) => {
+    const targets = [];
+    new Function("localStorage", "location", script("/"))(
+      { getItem },
+      { search: "?a=1", hash: "#b", replace: (url) => targets.push(url) },
+    );
+    return targets;
+  };
+  const stored = (value) => (key) => (key === "ui-locale" ? value : null);
+  assert.deepEqual(visit(stored("en-US")), ["/en/?a=1#b"]);
+  for (const value of [null, "de-DE", "https://example.com"]) {
+    assert.deepEqual(visit(stored(value)), []);
+  }
+  const blocked = () => {
+    throw Error("blocked");
+  };
+  assert.deepEqual(visit(blocked), []);
+});
+
 for (const [path, lang] of [
   ["/", "de"],
   ["/en/", "en"],
@@ -96,6 +121,10 @@ for (const [path, lang] of [
         assert.ok(html.includes('href="' + url + '"'));
         const legal = read(url);
         assert.ok(legal.includes("data-ss-operator"));
+        assert.equal(
+          legal.includes('id="local-storage"'),
+          page === "privacy",
+        );
         assert.ok(
           legal.includes('href="https://simon-ostendorf.de/' + page + '"'),
         );

@@ -1,10 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { localeKey, storeLocale } from "#ui/locale";
 definePageMeta({ key: (route) => route.path });
 const path = useRoute().path;
 const de = !path.startsWith("/en/");
 const page = path.split("/").filter(Boolean).at(-1) ?? "";
 const legal = ["privacy", "imprint"].includes(page);
+// Also in the Nuxt state, which Nuxt keeps when it has to reload a page.
+const locale = useState<string>("locale");
+locale.value = de ? "de-DE" : "en-US";
 const home = de ? "/" : "/en/";
 const languages = [
   { code: "de-DE", name: "Deutsch" },
@@ -12,7 +16,8 @@ const languages = [
 ];
 const alternate = (de ? "/en/" : "/") + (legal ? page + "/" : "");
 function switchLanguage(code: string) {
-  if (code !== (de ? "de-DE" : "en-US")) window.location.assign(alternate);
+  storeLocale(code);
+  if (code !== locale.value) window.location.assign(alternate);
 }
 const title = legal
   ? page === "privacy"
@@ -28,6 +33,16 @@ const title = legal
 useHead({
   htmlAttrs: { lang: de ? "de" : "en" },
   title: title + " · remote.ostendorf.cloud",
+  // The start page has no language in its address, so a stored choice decides before the first paint.
+  script:
+    path === "/"
+      ? [
+          {
+            innerHTML: `try{if(localStorage.getItem('${localeKey}')==='en-US')location.replace('/en/'+location.search+location.hash)}catch(e){}`,
+            tagPosition: "head",
+          },
+        ]
+      : [],
 });
 </script>
 <template>
@@ -36,7 +51,7 @@ useHead({
       <a v-if="legal" :href="home">← remote.ostendorf.cloud</a>
       <div class="preferences">
         <CustomLanguageSwitch
-          :model-value="de ? 'de-DE' : 'en-US'"
+          :model-value="locale"
           :locales="languages"
           :label="de ? 'Sprache: Deutsch' : 'Language: English'"
           @update:model-value="switchLanguage"

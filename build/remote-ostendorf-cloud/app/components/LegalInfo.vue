@@ -35,6 +35,7 @@ const locale = props.de ? "de-DE" : "en-US";
       <LegalController :locale="locale" :operator="operator" />
       <LegalRights :locale="locale" />
       <LegalEncryption :locale="locale" :cloudflare="cloudflare" />
+      <LegalLocalStorage :locale="locale" />
       <LegalServerLogs
         :locale="locale"
         :self-hosting="selfHosting"
