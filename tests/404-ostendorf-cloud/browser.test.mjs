@@ -274,6 +274,25 @@ describe("the page", { concurrency: 6 }, () => {
     assert.equal(await page.locator("#language-menu").isVisible(), false);
   });
 
+  test("a language choice keeps the server-rendered report destination", async (t) => {
+    const page = await openPage(t);
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const source = document.getElementById("texts");
+        const texts = JSON.parse(source.textContent);
+        const mail = new URL(texts["de-DE"].mail);
+        texts["de-DE"].mail = "https://example.org/" + mail.search;
+        source.textContent = JSON.stringify(texts);
+      }, { capture: true });
+    });
+    await page.reload();
+    await page.click("#language");
+    await page.getByRole("menuitemradio", { name: "Deutsch" }).click();
+    const mail = await mailOf(page);
+    assert.equal(mail.subject, "Fehlende Weiterleitung");
+    assert.ok(mail.body.includes(address));
+  });
+
   test("blocked storage keeps both menus working", async (t) => {
     const context = await browser.newContext({ locale: "en-US" });
     t.after(() => context.close());
@@ -299,10 +318,13 @@ describe("the page", { concurrency: 6 }, () => {
     const page = await openPage(t, { path: "/" });
     assert.equal(await page.locator(".address").count(), 0);
     assert.equal(await page.locator(".report").count(), 1);
-    assert.ok(!(await mailOf(page)).body.includes("example.com"));
+    assert.equal(
+      (await mailOf(page)).body,
+      "Hello,\r\n\r\nI noticed a missing redirect. I tried to open this address:\r\n\r\n",
+    );
     const plain = await openPage(t, { server: bare });
     assert.equal(await plain.locator(".address, .report, .photo").count(), 0);
-    assert.ok(!(await plain.content()).includes("shop.example.com"));
+    assert.doesNotMatch(await plain.content(), /shop\.example\.com/);
     assert.equal(await plain.locator("nav a").count(), 5);
   });
 
@@ -336,10 +358,12 @@ describe("the page", { concurrency: 6 }, () => {
     await page.goto(full.url + visit);
     await page.locator("nav a").first().click();
     await page.waitForURL("https://simon-ostendorf.de/");
-    assert.equal(requests.length, 2);
-    for (const { url, headers } of requests) {
+    assert.deepEqual(requests.map(({ url }) => url).sort(), [
+      "https://images.unsplash.com/photo-1?q=80&w=2400",
+      "https://simon-ostendorf.de/",
+    ]);
+    for (const { headers } of requests) {
       assert.equal(headers.referer, undefined);
-      assert.ok(!url.includes("shop.example.com") && !url.includes(marker));
     }
   });
 

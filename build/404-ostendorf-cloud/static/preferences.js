@@ -43,7 +43,7 @@
       if (element.title) element.title = label;
     }
     const report = document.querySelector(".report");
-    if (report) report.href = text.mail;
+    if (report) report.search = new URL(text.mail).search;
   };
 
   const connectMenu = (id, current, choose) => {
