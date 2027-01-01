@@ -1,12 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 name: release-candidate
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: Image to build
+        required: true
+        type: choice
+        options: [remote-ostendorf-cloud, 404-ostendorf-cloud]
 
 permissions:
   contents: read
 
 concurrency:
-  group: candidate-${{ github.sha }}
+  group: candidate-${{ inputs.component }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -16,3 +23,5 @@ jobs:
       contents: read
       packages: write
     uses: ./.github/workflows/build.yaml
+    with:
+      component: ${{ inputs.component }}

@@ -15,31 +15,34 @@ jobs:
   select:
     if: >-
       !github.event.release.prerelease && !github.event.release.draft &&
-      startsWith(github.ref, 'refs/tags/remote-ostendorf-cloud/v')
+      (startsWith(github.ref, 'refs/tags/remote-ostendorf-cloud/v') ||
+      startsWith(github.ref, 'refs/tags/404-ostendorf-cloud/v'))
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
-      stable: ${{ steps.tag.outputs.stable }}
+      component: ${{ steps.tag.outputs.component }}
     steps:
       - id: tag
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           number='(0|[1-9][0-9]*)'
-          if [[ "$TAG" =~ ^remote-ostendorf-cloud/v$number\.$number\.$number$ && "$GITHUB_REF" == "refs/tags/$TAG" ]]; then
-            echo "stable=true" >> "$GITHUB_OUTPUT"
+          if [[ "$TAG" =~ ^(remote-ostendorf-cloud|404-ostendorf-cloud)/v$number\.$number\.$number$ && "$GITHUB_REF" == "refs/tags/$TAG" ]]; then
+            echo "component=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
           fi
 
   build:
     needs: select
-    if: needs.select.outputs.stable == 'true'
+    if: needs.select.outputs.component != ''
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/build.yaml
+    with:
+      component: ${{ needs.select.outputs.component }}
 
   sign:
-    needs: build
+    needs: [select, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -58,4 +61,5 @@ jobs:
           password: ${{ github.token }}
       - run: task release:sign
         env:
+          COMPONENT: ${{ needs.select.outputs.component }}
           DIGEST: ${{ needs.build.outputs.digest }}
