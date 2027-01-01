@@ -55,6 +55,23 @@ for (const [path, lang] of [
   ["/", "de"],
   ["/en/", "en"],
 ]) {
+  test(lang + " prerenders both preferences on every page", () => {
+    const de = lang === "de";
+    for (const suffix of ["", "imprint/", "privacy/"]) {
+      const html = read(path + suffix);
+      const nav = html.match(/<nav>.*?<\/nav>/s)?.[0] ?? "";
+      const language = de ? "Sprache: Deutsch" : "Language: English";
+      assert.ok(nav.includes('aria-label="' + language + '"'));
+      const theme = de ? "Farbschema" : "Theme";
+      assert.ok(nav.includes('aria-label="' + theme + '"'));
+      for (const choice of ["light", "dark", "system"]) {
+        assert.ok(nav.includes("theme-icon-" + choice));
+      }
+      const alternate = (de ? "/en/" : "/") + suffix;
+      assert.ok(nav.includes('href="' + alternate + '"'));
+    }
+  });
+
   test(
     lang + " has neutral static cards, drawings, assets and legal pages",
     () => {

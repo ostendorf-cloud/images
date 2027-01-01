@@ -1,11 +1,19 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<script setup>
+<script setup lang="ts">
 definePageMeta({ key: (route) => route.path });
 const path = useRoute().path;
 const de = !path.startsWith("/en/");
-const page = path.split("/").filter(Boolean).at(-1);
+const page = path.split("/").filter(Boolean).at(-1) ?? "";
 const legal = ["privacy", "imprint"].includes(page);
 const home = de ? "/" : "/en/";
+const languages = [
+  { code: "de-DE", name: "Deutsch" },
+  { code: "en-US", name: "English" },
+];
+const alternate = (de ? "/en/" : "/") + (legal ? page + "/" : "");
+function switchLanguage(code: string) {
+  if (code !== (de ? "de-DE" : "en-US")) window.location.assign(alternate);
+}
 const title = legal
   ? page === "privacy"
     ? de
@@ -26,11 +34,23 @@ useHead({
   <main class="w">
     <nav>
       <a v-if="legal" :href="home">← remote.ostendorf.cloud</a>
-      <a
-        :href="(de ? '/en/' : '/') + (legal ? page + '/' : '')"
-        :lang="de ? 'en' : 'de'"
-        >{{ de ? "English" : "Deutsch" }}</a
-      >
+      <div class="preferences">
+        <CustomLanguageSwitch
+          :model-value="de ? 'de-DE' : 'en-US'"
+          :locales="languages"
+          :label="de ? 'Sprache: Deutsch' : 'Language: English'"
+          @update:model-value="switchLanguage"
+        />
+        <CustomThemeSwitch
+          :label="de ? 'Farbschema' : 'Theme'"
+          :light-label="de ? 'Hell' : 'Light'"
+          :dark-label="de ? 'Dunkel' : 'Dark'"
+          system-label="System"
+        />
+      </div>
+      <a class="fallback-language" :href="alternate" :lang="de ? 'en' : 'de'">{{
+        de ? "English" : "Deutsch"
+      }}</a>
     </nav>
     <LegalInfo v-if="legal" :page="page" :title="title" :de="de" />
     <Support v-else :de="de" />
