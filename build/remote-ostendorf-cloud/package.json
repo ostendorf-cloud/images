@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "nuxt generate"
+  },
+  "dependencies": {
+    "nuxt": "4.7.1",
+    "@ostendorf-cloud/ui": "0.16.0",
+    "vue": "^3.5.0",
+    "typescript": "^6.0.0"
+  }
+}

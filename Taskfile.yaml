@@ -1,0 +1,123 @@
+# SPDX-License-Identifier: Apache-2.0
+version: '3'
+
+env:
+  IMAGE: ghcr.io/ostendorf-cloud/images/remote-ostendorf-cloud
+  CONTEXT: build/remote-ostendorf-cloud
+
+tasks:
+  default:
+    desc: List tasks
+    cmds: [task --list]
+
+  check:
+    desc: Run all checks
+    deps: [check:page, check:container, check:actions-lint, check:commit-subjects,
+           check:commit-signoff, check:commit-signatures, check:license-headers,
+           check:license-spdx, check:spelling, check:wording]
+
+  check:page:
+    desc: Check page content, clipboard and publishing safeguards
+    cmds:
+      - cd "$CONTEXT" && npm ci --no-audit --no-fund && npm run generate
+      - node --test tests/page.test.mjs
+      - python -B -m unittest discover -s tests
+
+  check:actions-lint:
+    desc: Lint GitHub workflows and shell steps
+    cmds: [actionlint]
+
+  check:commit-subjects:
+    desc: Check commit messages
+    cmds: ['oc-checks commit-subjects --base "${BASE:-origin/main}" --head "${HEAD:-HEAD}"']
+
+  check:commit-signoff:
+    desc: Check author sign-offs
+    cmds: ['oc-checks commit-signoff --base "${BASE:-origin/main}" --head "${HEAD:-HEAD}"']
+
+  check:commit-signatures:
+    desc: Verify pull request signatures with GitHub
+    cmds: [oc-checks commit-signatures]
+
+  check:license-headers:
+    desc: Check source headers
+    cmds: [oc-checks license-headers]
+
+  check:license-spdx:
+    desc: Compare SPDX identifiers with LICENSE
+    cmds: [oc-checks license-spdx]
+
+  check:spelling:
+    desc: Check American spelling
+    cmds: [oc-checks spelling]
+
+  check:wording:
+    desc: Check documentation wording
+    cmds: [oc-checks wording]
+
+  image:
+    desc: Build both Linux platforms locally without pushing
+    cmds:
+      - docker buildx build --platform linux/amd64,linux/arm64 --output type=cacheonly -f "$CONTEXT/Containerfile" "$CONTEXT"
+
+  build:
+    desc: Load the native image into Docker
+    cmds:
+      - docker buildx build --load --build-arg REVISION="$(git rev-parse HEAD)" -t remote-support:local -f "$CONTEXT/Containerfile" "$CONTEXT"
+
+  dev:
+    desc: Preview the native image on localhost
+    deps: [build]
+    cmds:
+      - docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8080:8080 remote-support:local
+
+  check:container:
+    desc: Scan and smoke-test the local image
+    deps: [build]
+    cmds:
+      - task: scan
+        vars: {REF: remote-support:local}
+      - python tests/smoke.py remote-support:local
+
+  scan:
+    desc: Block high and critical vulnerabilities in the loaded image
+    requires: {vars: [REF]}
+    cmds:
+      - trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "{{.REF}}"
+
+  release:prepare:
+    desc: Validate the release or candidate and look for an existing index
+    cmds: [python scripts/publish.py prepare]
+
+  release:platform:
+    desc: Build a native digest or retest an existing image
+    cmds:
+      - |
+        set -eu
+        if [ -z "$EXISTING" ]; then
+          docker buildx build --platform "linux/$ARCH" --sbom=true --provenance=mode=max \
+            --build-arg VERSION="$TAG" --build-arg REVISION="$GITHUB_SHA" \
+            --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true,oci-mediatypes=true" \
+            --metadata-file metadata.json -f "$CONTEXT/Containerfile" "$CONTEXT"
+          python -c 'import json; print(json.load(open("metadata.json"))["containerimage.digest"])' > "$ARCH"
+        else
+          echo "$EXISTING" > "$ARCH"
+        fi
+        digest=$(crane digest --platform "linux/$ARCH" "$IMAGE@$(cat "$ARCH")")
+        docker pull "$IMAGE@$digest"
+        task scan REF="$IMAGE@$digest"
+        python tests/smoke.py "$IMAGE@$digest"
+
+  release:merge:
+    desc: Assemble scanned digests or verify the existing index
+    cmds: [python scripts/publish.py merge]
+
+  release:candidate:
+    desc: Exercise the assembled unsigned candidate
+    cmds:
+      - docker pull "$IMAGE@$DIGEST"
+      - python tests/smoke.py "$IMAGE@$DIGEST"
+
+  release:sign:
+    desc: Verify the release signature and sign an unsigned index
+    cmds: [python scripts/publish.py sign]
