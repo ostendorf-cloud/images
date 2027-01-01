@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.1"
+  }
+}
