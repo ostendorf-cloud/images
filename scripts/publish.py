@@ -6,18 +6,25 @@ import subprocess
 import sys
 from pathlib import Path
 
-IMAGE = "ghcr.io/ostendorf-cloud/images/remote-ostendorf-cloud"
+COMPONENTS = ("remote-ostendorf-cloud", "404-ostendorf-cloud")
 NUMBER = r"(?:0|[1-9][0-9]*)"
-RELEASE = rf"remote-ostendorf-cloud/v({NUMBER}\.{NUMBER}\.{NUMBER})"
+RELEASE = rf"v({NUMBER}\.{NUMBER}\.{NUMBER})"
 ARCHES = ("amd64", "arm64")
 
 
-def version(event, ref, sha):
+def image_name(component):
+    if component not in COMPONENTS:
+        raise ValueError("Unknown component")
+    return "ghcr.io/ostendorf-cloud/images/" + component
+
+
+def version(event, ref, sha, component):
+    image_name(component)
     if event == "workflow_dispatch" and ref == "refs/heads/main":
         return "candidate-" + sha[:12]
-    if event == "release" and (match := re.fullmatch("refs/tags/" + RELEASE, ref)):
+    if event == "release" and (match := re.fullmatch(f"refs/tags/{component}/" + RELEASE, ref)):
         return match[1]
-    raise ValueError("Expected a stable component release or manual run on main")
+    raise ValueError("Expected a stable release of the component or manual run on main")
 
 
 def output(name, value):
@@ -65,15 +72,15 @@ def check_predicates(manifest):
         raise ValueError("Both SBOM and provenance are required")
 
 
-def inspect_index(ref, arches, tag, sha):
-    index = json.loads(subprocess.check_output(["crane", "manifest", ref]))
+def inspect_index(image, value, arches, tag, sha):
+    index = json.loads(subprocess.check_output(["crane", "manifest", image + "@" + digest(value)]))
     platforms = validate_index(index, arches)
     for entry in index["manifests"]:
         if entry["digest"] not in platforms.values():
-            attestation = IMAGE + "@" + digest(entry["digest"])
+            attestation = image + "@" + digest(entry["digest"])
             check_predicates(json.loads(subprocess.check_output(["crane", "manifest", attestation])))
     for value in platforms.values():
-        config = json.loads(subprocess.check_output(["crane", "config", IMAGE + "@" + value]))
+        config = json.loads(subprocess.check_output(["crane", "config", image + "@" + value]))
         labels = config["config"]["Labels"]
         if (labels["org.opencontainers.image.revision"] != sha or
                 labels["org.opencontainers.image.version"] != tag):
@@ -81,8 +88,8 @@ def inspect_index(ref, arches, tag, sha):
     return platforms
 
 
-def merge(tag, sha, existing):
-    target = IMAGE + ":" + tag
+def merge(image, tag, sha, existing):
+    target = image + ":" + tag
     current = lookup(target)
     if existing:
         if current != digest(existing):
@@ -92,22 +99,20 @@ def merge(tag, sha, existing):
         expected = {}
         for arch in ARCHES:
             value = digest(Path(f"digests/{arch}").read_text().strip())
-            ref = IMAGE + "@" + value
-            expected.update(inspect_index(ref, [arch], tag, sha))
-            refs.append(ref)
+            expected.update(inspect_index(image, value, [arch], tag, sha))
+            refs.append(image + "@" + value)
         if current or lookup(target):
             raise ValueError("Refusing to overwrite an existing version")
         subprocess.run(["docker", "buildx", "imagetools", "create", "-t", target, *refs], check=True)
         current = lookup(target)
-    ref = IMAGE + "@" + digest(current)
-    platforms = inspect_index(ref, ARCHES, tag, sha)
+    platforms = inspect_index(image, current, ARCHES, tag, sha)
     if not existing and platforms != expected:
         raise ValueError("Index differs from scanned images")
     output("digest", current)
 
 
-def sign(value, ref):
-    target = IMAGE + "@" + digest(value)
+def sign(image, value, ref):
+    target = image + "@" + digest(value)
     identity = "https://github.com/ostendorf-cloud/images/.github/workflows/publish.yaml@" + ref
     verify = ["cosign", "verify", "--certificate-identity", identity,
               "--certificate-oidc-issuer", "https://token.actions.githubusercontent.com", target]
@@ -122,7 +127,9 @@ def sign(value, ref):
 if __name__ == "__main__":
     sha = os.environ["GITHUB_SHA"]
     ref = os.environ["GITHUB_REF"]
-    tag = version(os.environ["GITHUB_EVENT_NAME"], ref, sha)
+    component = os.environ["COMPONENT"]
+    image = image_name(component)
+    tag = version(os.environ["GITHUB_EVENT_NAME"], ref, sha, component)
     match sys.argv[1]:
         case "prepare":
             if tag.startswith("candidate-"):
@@ -131,12 +138,12 @@ if __name__ == "__main__":
                 if head != sha:
                     sys.exit("Main moved. Start a new candidate.")
             output("tag", tag)
-            output("existing", lookup(IMAGE + ":" + tag) or "")
+            output("existing", lookup(image + ":" + tag) or "")
         case "merge":
-            merge(tag, sha, os.environ["EXISTING"])
+            merge(image, tag, sha, os.environ["EXISTING"])
         case "sign":
             if tag.startswith("candidate-"):
                 sys.exit("Candidates stay unsigned")
-            sign(os.environ["DIGEST"], ref)
+            sign(image, os.environ["DIGEST"], ref)
         case _:
             sys.exit("Unknown operation")

@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 version: '3'
 
+vars:
+  COMPONENT: '{{.COMPONENT | default "remote-ostendorf-cloud"}}'
+
 env:
-  IMAGE: ghcr.io/ostendorf-cloud/images/remote-ostendorf-cloud
-  CONTEXT: build/remote-ostendorf-cloud
+  IMAGE: ghcr.io/ostendorf-cloud/images/{{.COMPONENT}}
+  CONTEXT: build/{{.COMPONENT}}
 
 tasks:
   default:
@@ -12,16 +15,40 @@ tasks:
 
   check:
     desc: Run all checks
-    deps: [check:page, check:container, check:actions-lint, check:commit-subjects,
+    deps: [check:page, check:container, check:error-page, check:error-page-browser,
+           check:error-page-container, check:actions-lint, check:commit-subjects,
            check:commit-signoff, check:commit-signatures, check:license-headers,
            check:license-spdx, check:spelling, check:wording]
 
   check:page:
     desc: Check page content, clipboard and publishing safeguards
     cmds:
-      - cd "$CONTEXT" && npm ci --no-audit --no-fund && npm run generate
+      - cd build/remote-ostendorf-cloud && npm ci --no-audit --no-fund && npm run generate
       - node --test tests/page.test.mjs
       - python -B -m unittest discover -s tests
+
+  check:error-page:
+    desc: Check format, code and tests of the 404 page
+    dir: build/404-ostendorf-cloud
+    cmds:
+      - test -z "$(gofmt -l . | tee /dev/stderr)"
+      - go vet ./...
+      - go test -race -count=2 ./...
+
+  check:error-page-browser:
+    desc: Check the 404 page in Chromium and with Lighthouse
+    dir: tests/404-ostendorf-cloud
+    cmds:
+      - npm ci --no-audit --no-fund
+      - npx playwright install {{if .CI}}--with-deps {{end}}chromium
+      - go -C ../../build/404-ostendorf-cloud build -o ../../tests/404-ostendorf-cloud/.bin/404-ostendorf-cloud .
+      - node --test browser.test.mjs
+
+  check:error-page-container:
+    desc: Scan and smoke-test the local image of the 404 page
+    cmds:
+      - task: check:container
+        vars: {COMPONENT: 404-ostendorf-cloud}
 
   check:actions-lint:
     desc: Lint GitHub workflows and shell steps
@@ -56,28 +83,32 @@ tasks:
     cmds: [oc-checks wording]
 
   image:
-    desc: Build both Linux platforms locally without pushing
+    desc: Build both Linux platforms of COMPONENT locally without pushing
     cmds:
       - docker buildx build --platform linux/amd64,linux/arm64 --output type=cacheonly -f "$CONTEXT/Containerfile" "$CONTEXT"
 
   build:
-    desc: Load the native image into Docker
+    desc: Load the native image of COMPONENT into Docker
     cmds:
-      - docker buildx build --load --build-arg REVISION="$(git rev-parse HEAD)" -t remote-support:local -f "$CONTEXT/Containerfile" "$CONTEXT"
+      - docker buildx build --load --build-arg REVISION="$(git rev-parse HEAD)" -t "{{.COMPONENT}}:local" -f "$CONTEXT/Containerfile" "$CONTEXT"
 
   dev:
-    desc: Preview the native image on localhost
-    deps: [build]
+    desc: Preview the native image of COMPONENT on localhost
+    deps:
+      - task: build
+        vars: {COMPONENT: '{{.COMPONENT}}'}
     cmds:
-      - docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8080:8080 remote-support:local
+      - docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8080:8080 -e ALLOWED_DOMAINS -e REPORT_EMAIL "{{.COMPONENT}}:local"
 
   check:container:
     desc: Scan and smoke-test the local image
-    deps: [build]
+    deps:
+      - task: build
+        vars: {COMPONENT: '{{.COMPONENT}}'}
     cmds:
       - task: scan
-        vars: {REF: remote-support:local}
-      - python tests/smoke.py remote-support:local
+        vars: {REF: "{{.COMPONENT}}:local"}
+      - python tests/smoke.py "{{.COMPONENT}}" "{{.COMPONENT}}:local"
 
   scan:
     desc: Block high and critical vulnerabilities in the loaded image
@@ -106,7 +137,7 @@ tasks:
         digest=$(crane digest --platform "linux/$ARCH" "$IMAGE@$(cat "$ARCH")")
         docker pull "$IMAGE@$digest"
         task scan REF="$IMAGE@$digest"
-        python tests/smoke.py "$IMAGE@$digest"
+        python tests/smoke.py "{{.COMPONENT}}" "$IMAGE@$digest"
 
   release:merge:
     desc: Assemble scanned digests or verify the existing index
@@ -116,7 +147,7 @@ tasks:
     desc: Exercise the assembled unsigned candidate
     cmds:
       - docker pull "$IMAGE@$DIGEST"
-      - python tests/smoke.py "$IMAGE@$DIGEST"
+      - python tests/smoke.py "{{.COMPONENT}}" "$IMAGE@$DIGEST"
 
   release:sign:
     desc: Verify the release signature and sign an unsigned index

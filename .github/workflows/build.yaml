@@ -2,12 +2,20 @@
 name: build
 on:
   workflow_call:
+    inputs:
+      component:
+        description: Folder below build, which is also the name of the image.
+        required: true
+        type: string
     outputs:
       digest:
         value: ${{ jobs.merge.outputs.digest }}
 
 permissions:
   contents: read
+
+env:
+  COMPONENT: ${{ inputs.component }}
 
 jobs:
   prepare:

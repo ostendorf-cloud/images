@@ -3,3 +3,6 @@ components:
   remote-ostendorf-cloud:
     path: build/remote-ostendorf-cloud
     initial-version: 1.1.0
+  404-ostendorf-cloud:
+    path: build/404-ostendorf-cloud
+    initial-version: 2.1.0

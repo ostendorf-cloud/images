@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
+WORKDIR /src
+COPY . .
+ARG TARGETOS
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/404-ostendorf-cloud .
+
+FROM scratch
+ARG VERSION=local
+ARG REVISION=unknown
+LABEL org.opencontainers.image.source="https://github.com/ostendorf-cloud/images" \
+      org.opencontainers.image.title="404-ostendorf-cloud" \
+      org.opencontainers.image.description="404 page that shows the redirected address on a photo from Unsplash" \
+      org.opencontainers.image.revision="${REVISION}" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.licenses="Apache-2.0"
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=builder /out/404-ostendorf-cloud /404-ostendorf-cloud
+EXPOSE 8080
+USER 65532:65532
+ENTRYPOINT ["/404-ostendorf-cloud"]

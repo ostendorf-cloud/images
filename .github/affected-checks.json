@@ -1,0 +1,32 @@
+{
+  "always": [
+    "Taskfile.yaml",
+    "mise.toml",
+    ".github/workflows/check.yaml",
+    ".github/affected-checks.json"
+  ],
+  "page": [
+    "build/remote-ostendorf-cloud/**",
+    "build/*/Containerfile",
+    "tests/page.test.mjs",
+    "tests/*.py",
+    "scripts/**",
+    "release-me.yaml",
+    ".github/workflows/**"
+  ],
+  "container": [
+    "build/remote-ostendorf-cloud/**",
+    "tests/smoke.py"
+  ],
+  "error-page": [
+    "build/404-ostendorf-cloud/**"
+  ],
+  "error-page-browser": [
+    "build/404-ostendorf-cloud/**",
+    "tests/404-ostendorf-cloud/**"
+  ],
+  "error-page-container": [
+    "build/404-ostendorf-cloud/**",
+    "tests/smoke.py"
+  ]
+}
