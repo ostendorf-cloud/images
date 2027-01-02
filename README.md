@@ -96,6 +96,11 @@ mise exec -- task dev
 
 Open [localhost on port 8080](http://127.0.0.1:8080). The preview uses a read-only filesystem. The two-platform build stays in the local build cache. Without Docker, run `mise exec -- task check:page`, both checks of the 404 page above and `mise exec -- task check:actions-lint`. On a pull request, CI skips the page and image checks of a component that the change does not touch. The signature check needs a GitHub pull request.
 
+Two entries under `overrides` in `build/remote-ostendorf-cloud/package.json` replace vulnerable build dependencies until their parents accept the fixed major version. After removing one, run `npm install --package-lock-only --omit-lockfile-registry-resolved` through `mise exec --` in that folder.
+
+- `tar` 8 for `@mapbox/node-pre-gyp`: [GHSA-3wwj-8j6r-q339](https://github.com/advisories/GHSA-3wwj-8j6r-q339) and [GHSA-5vw7-xqq4-x9hg](https://github.com/advisories/GHSA-5vw7-xqq4-x9hg). Remove it when `@mapbox/node-pre-gyp` asks for `tar` 8.1.4 or later, or when `@vercel/nft` no longer needs that package. The install and package commands of `@mapbox/node-pre-gyp` 2.0.3 do not work with `tar` 8. The build uses only its path lookup, so check this again before adding a package that installs binaries with it.
+- `readdir-glob` 4 for `archiver`: [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) and [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) in `minimatch`. Remove it when `archiver` asks for `readdir-glob` 4 or later.
+
 For a download update, compare the [RustDesk release files](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) with the links under `build/remote-ostendorf-cloud/app/components/Support.vue`. Change the version in the links, this reference and the page test together. Follow each redirect and compare the attachment filename with the selected format and architecture. Check the cards on a phone and desktop and open the imprint and privacy pages.
 
 ## 🚀 First publish
