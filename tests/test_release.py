@@ -16,7 +16,7 @@ from smoke import probe, run_args
 
 SHA = "1234567890abcdef" * 2 + "12345678"
 DIGEST = "sha256:" + "a" * 64
-REF = "refs/tags/remote-ostendorf-cloud/v1.1.0"
+REF = "refs/tags/remote-ostendorf-cloud/v0.1.0"
 IMAGE = "ghcr.io/ostendorf-cloud/images/remote-ostendorf-cloud"
 
 
@@ -33,15 +33,16 @@ def index(platforms, attested=None):
 class ReleaseTests(unittest.TestCase):
     def test_only_stable_component_or_main_candidate(self):
         for component in publish.COMPONENTS:
-            ref = f"refs/tags/{component}/v1.1.0"
+            ref = f"refs/tags/{component}/v0.1.0"
             with self.subTest(component=component):
-                self.assertEqual(publish.version("release", ref, SHA, component), "1.1.0")
+                self.assertEqual(publish.version("release", ref, SHA, component), "0.1.0")
                 self.assertEqual(publish.version("workflow_dispatch", "refs/heads/main", SHA, component),
                                  "candidate-1234567890ab")
-                for bad in [ref + "-rc.1", ref + "+build", ref + "\n", ref.replace("1.1", "01.1"),
-                            ref.replace("v1", "1"), ref + "/v1.1.0", "refs/tags/v1.1.0",
+                for bad in [ref + "-rc.1", ref + "+build", ref + "\n", ref.replace("v0.", "v00."),
+                            ref.replace("v0", "0"), ref + "/v0.1.0", "refs/tags/v0.1.0",
                             ref.replace("refs/tags/", "refs/heads/"),
-                            "refs/tags/other/v1.1.0", "refs/heads/main"]:
+                            "refs/tags/other/v0.1.0", f"refs/tags/{component}/v1",
+                            f"refs/tags/{component}/latest", "refs/heads/main"]:
                     with self.assertRaises(ValueError):
                         publish.version("release", bad, SHA, component)
                 for event in ["pull_request", "workflow_dispatch", "push"]:
@@ -88,14 +89,14 @@ class ReleaseTests(unittest.TestCase):
                     for arch, value in digests.items():
                         Path("digests", arch).write_text(value + "\n")
                     if final == digests:
-                        publish.merge(image, "2.1.0", SHA, "")
+                        publish.merge(image, "0.1.0", SHA, "")
                         output.assert_called_once_with("digest", joined)
                     else:
                         with self.assertRaises(ValueError):
-                            publish.merge(image, "2.1.0", SHA, "")
+                            publish.merge(image, "0.1.0", SHA, "")
                         output.assert_not_called()
                     self.assertEqual(run.call_args.args[0][4:], [
-                        "-t", image + ":2.1.0", *(image + "@" + value for value in digests.values())])
+                        "-t", image + ":0.1.0", *(image + "@" + value for value in digests.values())])
                     self.assertEqual({entry.args[0] for entry in inspect.call_args_list}, {image})
 
     def test_attestation_must_reference_the_platform(self):
@@ -121,9 +122,9 @@ class ReleaseTests(unittest.TestCase):
     @patch("scripts.publish.subprocess.run")
     def test_retry_never_moves_tag(self, run, lookup):
         with patch.object(publish, "inspect_index"), patch.object(publish, "output"):
-            publish.merge(IMAGE, "1.1.0", SHA, DIGEST)
+            publish.merge(IMAGE, "0.1.0", SHA, DIGEST)
             with self.assertRaises(ValueError):
-                publish.merge(IMAGE, "1.1.0", SHA, "sha256:" + "b" * 64)
+                publish.merge(IMAGE, "0.1.0", SHA, "sha256:" + "b" * 64)
         run.assert_not_called()
 
     @patch("scripts.publish.subprocess.run")
@@ -144,6 +145,11 @@ class ReleaseTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_both_images_start_at_0_1_0(self):
+        config = Path("release-me.yaml").read_text()
+        versions = re.findall(r"^  ([\w-]+):\n    path: [^\n]+\n    initial-version: (\S+)$", config, re.M)
+        self.assertEqual(dict(versions), dict.fromkeys(publish.COMPONENTS, "0.1.0"))
+
     def test_every_file_lists_the_same_components(self):
         components = list(publish.COMPONENTS)
         read = lambda path: Path(path).read_text()
