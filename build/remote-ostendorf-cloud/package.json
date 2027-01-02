@@ -16,6 +16,9 @@
     },
     "archiver": {
       "readdir-glob": "^4.0.1"
+    },
+    "@vercel/nft": {
+      "glob": "^15.0.17"
     }
   }
 }
