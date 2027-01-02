@@ -3,7 +3,7 @@
 
 **Container images for the remote support page and the 404 page of ostendorf.cloud.**
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f)](LICENSE) [![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/images/check.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/images/actions/workflows/check.yaml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f)](LICENSE) [![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/images/check.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/images/actions/workflows/check.yaml) [![Scorecard](https://img.shields.io/ossf-scorecard/github.com/ostendorf-cloud/images?label=scorecard&style=flat-square&labelColor=24292f&color=00656e)](https://scorecard.dev/viewer/?uri=github.com/ostendorf-cloud/images)
 
 **[📚 Documentation](#-development)** · [Remote support](https://remote.ostendorf.cloud) · [404 page](#-404-page)
 </div>
@@ -95,6 +95,19 @@ mise exec -- task dev
 ```
 
 Open [localhost on port 8080](http://127.0.0.1:8080). The preview uses a read-only filesystem. The two-platform build stays in the local build cache. Without Docker, run `mise exec -- task check:page`, both checks of the 404 page above and `mise exec -- task check:actions-lint`. On a pull request, CI skips the page and image checks of a component that the change does not touch. The signature check needs a GitHub pull request.
+
+`mise.lock` holds the download address and checksum of every tool for Linux on x64 and ARM64. CI installs with `--locked` and fails when a pin has no entry for its platform. After changing a pin in `mise.toml`, refresh the lockfile and commit both files together.
+
+```sh
+mise lock --platform linux-x64,linux-arm64
+```
+
+The job `dependency-review` runs only on pull requests and has no local task. It fails when the change adds a dependency with a known vulnerability of moderate or higher severity. It does not report dependencies that were there before.
+
+Two entries under `overrides` in `build/remote-ostendorf-cloud/package.json` replace vulnerable build dependencies until their parents accept the fixed major version. After removing one, run `npm install --package-lock-only --omit-lockfile-registry-resolved` through `mise exec --` in that folder.
+
+- `tar` 8 for `@mapbox/node-pre-gyp`: [GHSA-3wwj-8j6r-q339](https://github.com/advisories/GHSA-3wwj-8j6r-q339) and [GHSA-5vw7-xqq4-x9hg](https://github.com/advisories/GHSA-5vw7-xqq4-x9hg). Remove it when `@mapbox/node-pre-gyp` asks for `tar` 8.1.4 or later, or when `@vercel/nft` no longer needs that package. The install and package commands of `@mapbox/node-pre-gyp` 2.0.3 do not work with `tar` 8. The build uses only its path lookup, so check this again before adding a package that installs binaries with it.
+- `readdir-glob` 4 for `archiver`: [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) and [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) in `minimatch`. Remove it when `archiver` asks for `readdir-glob` 4 or later.
 
 For a download update, compare the [RustDesk release files](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) with the links under `build/remote-ostendorf-cloud/app/components/Support.vue`. Change the version in the links, this reference and the page test together. Follow each redirect and compare the attachment filename with the selected format and architecture. Check the cards on a phone and desktop and open the imprint and privacy pages.
 
