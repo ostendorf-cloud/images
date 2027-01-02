@@ -161,7 +161,7 @@ class WorkflowTests(unittest.TestCase):
         workflow = Path(".github/workflows/check.yaml").read_text()
         jobs = set(re.findall(r"^  ([\w-]+):$", workflow.split("\njobs:\n")[1], re.M))
         paths = json.loads(Path(".github/affected-checks.json").read_text())
-        self.assertEqual(jobs - {"affected", "common"}, set(paths) - {"always"})
+        self.assertEqual(jobs - {"affected", "common", "dependency-review"}, set(paths) - {"always"})
         for job in set(paths) - {"always"}:
             self.assertIn(f"fromJSON(needs.affected.outputs.checks), '{job}')", workflow)
             self.assertIn(f"run: task check:{job}\n", workflow)

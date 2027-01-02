@@ -3,7 +3,7 @@
 
 **Container images for the remote support page and the 404 page of ostendorf.cloud.**
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f)](LICENSE) [![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/images/check.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/images/actions/workflows/check.yaml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f)](LICENSE) [![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/images/check.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/images/actions/workflows/check.yaml) [![Scorecard](https://img.shields.io/ossf-scorecard/github.com/ostendorf-cloud/images?label=scorecard&style=flat-square&labelColor=24292f&color=00656e)](https://scorecard.dev/viewer/?uri=github.com/ostendorf-cloud/images)
 
 **[📚 Documentation](#-development)** · [Remote support](https://remote.ostendorf.cloud) · [404 page](#-404-page)
 </div>
@@ -101,6 +101,8 @@ Open [localhost on port 8080](http://127.0.0.1:8080). The preview uses a read-on
 ```sh
 mise lock --platform linux-x64,linux-arm64
 ```
+
+The job `dependency-review` runs only on pull requests and has no local task. It fails when the change adds a dependency with a known vulnerability of moderate or higher severity. It does not report dependencies that were there before.
 
 Two entries under `overrides` in `build/remote-ostendorf-cloud/package.json` replace vulnerable build dependencies until their parents accept the fixed major version. After removing one, run `npm install --package-lock-only --omit-lockfile-registry-resolved` through `mise exec --` in that folder.
 
