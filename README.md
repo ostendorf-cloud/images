@@ -123,7 +123,7 @@ After the merge, watch the first [release workflow run](https://github.com/osten
 
 ## 🔖 Releases
 
-Main pushes and release label changes run the shared release-me workflow. It maintains a changelog, a release pull request and tags for each component. Run `mise exec -- release-me next -component remote-ostendorf-cloud` or the same with `404-ostendorf-cloud` to check the proposal. The first tags are `remote-ostendorf-cloud/v1.1.0` and `404-ostendorf-cloud/v2.1.0` because infrastructure already uses 1.0.0 and 2.0.0.
+Main pushes and release label changes run the shared release-me workflow. It maintains a changelog, a release pull request and tags for each component. Run `mise exec -- release-me next -component remote-ostendorf-cloud` or the same with `404-ostendorf-cloud` to check the proposal. The first tags are `remote-ostendorf-cloud/v0.1.0` and `404-ostendorf-cloud/v0.1.0`.
 
 Before approving the release pull request, run **release-candidate** manually on main and choose the component. Require a green run for the current main base. The unsigned image uses only `candidate-<first 12 SHA characters>`. The workflow tests the assembled candidate and leaves deployment to infrastructure. A person merges the release pull request.
 
